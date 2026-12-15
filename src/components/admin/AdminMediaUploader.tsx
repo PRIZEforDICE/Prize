@@ -17,7 +17,7 @@ interface UploadedAssetItem {
   url: string;
   key?: string;
   type: 'image' | 'video' | 'audio';
-  storage?: 'r2' | 'local';
+  storage?: 'repo' | 'local';
 }
 
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
@@ -99,8 +99,8 @@ function sendXhrWithProgress(opts: {
   });
 }
 
-function isManagedRemoteUrl(url: string): boolean {
-  return url.startsWith('/uploads/') || /^https:\/\/cdn\.prizefordice\.com\//i.test(url);
+function isManagedRepoUrl(url: string): boolean {
+  return url.startsWith('/uploads/');
 }
 
 export function AdminMediaUploader({
@@ -204,69 +204,7 @@ export function AdminMediaUploader({
     try {
       const contentType = file.type || 'application/octet-stream';
 
-      // Step 1: Attempt direct presigned PUT upload to Cloudflare R2 when configured
-      let directUploadedUrl: string | null = null;
-      try {
-        const presignRes = await fetch('/api/admin/r2/presign', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fileName: file.name,
-            contentType,
-            sizeBytes: file.size,
-          }),
-        });
-        if (presignRes.ok) {
-          const presign = (await presignRes.json()) as {
-            configured?: boolean;
-            uploadUrl?: string;
-            objectKey?: string;
-            headers?: Record<string, string>;
-          };
-          if (presign.configured && presign.uploadUrl && presign.objectKey) {
-            const putOut = await sendXhrWithProgress({
-              method: 'PUT',
-              url: presign.uploadUrl,
-              headers: presign.headers || { 'Content-Type': contentType },
-              body: file,
-              onProgress: (pct) => setUploadProgress(pct),
-            });
-            if (putOut.status >= 200 && putOut.status < 300) {
-              const completeRes = await fetch('/api/admin/r2/complete', {
-                method: 'POST',
-                headers: {
-                  Authorization: `Bearer ${accessToken}`,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                  objectKey: presign.objectKey,
-                  contentType,
-                }),
-              });
-              const completeData = (await completeRes.json().catch(() => ({}))) as {
-                url?: string;
-              };
-              if (completeRes.ok && completeData.url) {
-                directUploadedUrl = completeData.url;
-              }
-            }
-          }
-        }
-      } catch {
-        // Fallback transparently to backend upload endpoint
-      }
-
-      if (directUploadedUrl) {
-        setUploadProgress(100);
-        onChange(directUploadedUrl);
-        if (showLibrary) void loadLibraryAssets();
-        return;
-      }
-
-      // Step 2: Backend upload endpoint (uploads to R2 + local backup) with XHR progress
+      // Upload directly into the repository's public/uploads folder via /api/admin/upload
       const fallbackOut = await sendXhrWithProgress({
         method: 'POST',
         url: '/api/admin/upload',
@@ -426,9 +364,9 @@ export function AdminMediaUploader({
             {!compact && (
               <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">{helperText}</p>
             )}
-            {isManagedRemoteUrl(value) && (
+            {isManagedRepoUrl(value) && (
               <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
-                ไฟล์ถูกเก็บบนระบบจัดเก็บแล้ว — กด “กดเซฟยืนยันบันทึกลงเว็บไซต์” ด้านล่างเพื่อแสดงผลถาวร
+                ไฟล์ถูกบันทึกลงใน Repo ของเว็บไซต์แล้ว — กด “กดเซฟยืนยันบันทึกลงเว็บไซต์” ด้านล่างเพื่อแสดงผลถาวร
               </p>
             )}
           </div>
@@ -441,13 +379,13 @@ export function AdminMediaUploader({
               type="text"
               value={value}
               onChange={(e) => onChange(e.target.value)}
-              placeholder="วาง URL รูปภาพหรือวิดีโอ (เช่น https://cdn.prizefordice.com/... หรือ /uploads/...)"
+              placeholder="วาง URL รูปภาพหรือวิดีโอ (เช่น /uploads/... หรือ /assets/aistudio/...)"
               className="h-8 px-2.5 rounded-lg bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] text-xs w-full focus:outline-none focus:border-[#6D4AFF]"
             />
           </div>
         )}
 
-        {/* Built-in + Server/R2 Uploaded Asset Library Picker */}
+        {/* Built-in + Repo Uploaded Asset Library Picker */}
         {showLibrary && (
           <div className="mt-2.5 pt-2.5 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2">
             {loadingLibrary && (
