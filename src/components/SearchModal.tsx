@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Calendar, HelpCircle, Image as ImageIcon, Newspaper, PlayCircle, Search, User, X } from 'lucide-react';
+import { Calendar, HelpCircle, Newspaper, PlayCircle, Search, User, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -7,7 +7,7 @@ import {
   getLoadedEnTranslations,
   loadEnTranslationsModule,
 } from '../services/contentRepository';
-import { GalleryItem, NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
+import { NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
 import { ModalPortal, useBodyScrollLock } from './ModalPortal';
 
 interface SearchModalProps {
@@ -16,11 +16,10 @@ interface SearchModalProps {
   onSelectNews: (item: NewsItem) => void;
   onSelectSchedule: (item: ScheduleEvent) => void;
   onSelectWork: (item: WorkItem) => void;
-  onSelectGallery: (item: GalleryItem) => void;
   onJumpToSection: (sectionId: string) => void;
 }
 
-type SearchFilterTab = 'all' | 'news' | 'schedules' | 'works' | 'gallery' | 'artists' | 'faqs';
+type SearchFilterTab = 'all' | 'news' | 'schedules' | 'works' | 'artists' | 'faqs';
 
 export function SearchModal({
   isOpen,
@@ -28,7 +27,6 @@ export function SearchModal({
   onSelectNews,
   onSelectSchedule,
   onSelectWork,
-  onSelectGallery,
   onJumpToSection,
 }: SearchModalProps) {
   const { lang, isEn } = useLanguage();
@@ -84,7 +82,6 @@ export function SearchModal({
     results.news.length +
     results.schedules.length +
     results.works.length +
-    results.gallery.length +
     results.artists.length +
     results.faqs.length;
 
@@ -97,7 +94,6 @@ export function SearchModal({
     { id: 'news', label: isEn ? 'News' : 'ข่าวสาร', count: results.news.length },
     { id: 'schedules', label: isEn ? 'Schedule' : 'ตารางงาน', count: results.schedules.length },
     { id: 'works', label: isEn ? 'Works' : 'ผลงาน', count: results.works.length },
-    { id: 'gallery', label: isEn ? 'Gallery' : 'คลังภาพ', count: results.gallery.length },
     { id: 'artists', label: isEn ? 'Members' : 'ศิลปิน', count: results.artists.length },
     { id: 'faqs', label: isEn ? 'FAQ' : 'FAQ', count: results.faqs.length },
   ];
@@ -300,36 +296,6 @@ export function SearchModal({
                       ))}
                     </div>
                   )}
-
-                  {(activeTab === 'all' || activeTab === 'gallery') &&
-                    results.gallery.length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
-                          {isEn ? 'Photo Gallery' : 'คลังภาพ'}
-                        </p>
-                        {results.gallery.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onSelectGallery(item);
-                            }}
-                            className="w-full flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#F8F5FF] dark:hover:bg-[#221B3A] text-left transition-colors cursor-pointer"
-                          >
-                            <ImageIcon className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
-                                {item.title}
-                              </p>
-                              <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
-                                {item.albumTitle} · {item.date}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
 
                   {(activeTab === 'all' || activeTab === 'artists') &&
                     results.artists.length > 0 && (

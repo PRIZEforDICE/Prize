@@ -40,8 +40,6 @@ const QUICK_ROUTE_OPTIONS = [
   { label: 'ตารางงาน (#DICESCHEDULE)', value: '/schedule' },
   { label: 'ข่าวสาร', value: '/news' },
   { label: 'ผลงานของ DICE', value: '/works' },
-  { label: 'แกลเลอรี่', value: '/gallery' },
-  { label: 'A Little Galaxy for DICE', value: '/little-galaxy' },
   { label: 'คู่มือพี่ไพรซ์', value: '/prize-guide' },
   { label: 'บ้านแฟนเบส', value: '/fanbase' },
   { label: 'สถานะระบบ & ประกาศ', value: '/status' },

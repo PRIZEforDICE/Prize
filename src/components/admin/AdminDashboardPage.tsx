@@ -14,7 +14,6 @@ import {
   ExternalLink,
   Globe,
   HelpCircle,
-  Image as ImageIcon,
   Inbox,
   Languages,
   Layers,
@@ -33,8 +32,6 @@ import {
   SlidersHorizontal,
   Smartphone,
   Sparkles,
-  Star,
-  Subtitles,
   Sun,
   Users,
   Video,
@@ -44,13 +41,11 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import { getLanguageOption, LANGUAGE_OPTIONS, useLanguage } from '../../context/LanguageContext';
 import { cmsStore } from '../../services/cmsStore';
-import { fetchGalaxyMessages } from '../../services/galaxyApi';
 import { resolveAppAssetUrl } from '../../utils/assetUrl';
 import {
   AdminArtistsManager,
   AdminDiceStageManager,
   AdminFaqsManager,
-  AdminGalleryManager,
   AdminHeroBannersManager,
   AdminHomepageSectionsManager,
   AdminMenusManager,
@@ -72,11 +67,6 @@ import { AdminTranslationsManager } from './AdminTranslationsManager';
 const AdminInstallTutorialStudio = lazy(() =>
   import('./AdminInstallTutorialStudio').then((m) => ({
     default: m.AdminInstallTutorialStudio,
-  }))
-);
-const AdminGalaxyManager = lazy(() =>
-  import('./AdminGalaxyManager').then((m) => ({
-    default: m.AdminGalaxyManager,
   }))
 );
 const AdminContactInbox = lazy(() =>
@@ -114,11 +104,6 @@ const AdminMvCounterManager = lazy(() =>
     default: m.AdminMvCounterManager,
   }))
 );
-const AdminFansubManager = lazy(() =>
-  import('./AdminFansubManager').then((m) => ({
-    default: m.AdminFansubManager,
-  }))
-);
 
 interface AdminDashboardPageProps {
   isDark: boolean;
@@ -136,11 +121,8 @@ type AdminSectionId =
   | 'news'
   | 'schedule'
   | 'works'
-  | 'gallery'
   | 'artists'
   | 'faqs'
-  | 'little-galaxy'
-  | 'fansub'
   | 'contact-inbox'
   | 'letter-to-sonray'
   | 'page-blocks'
@@ -236,12 +218,6 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
         icon: Video,
       },
       {
-        id: 'gallery',
-        label: 'คลังภาพ (Gallery)',
-        hint: 'อัปโหลดรูปภาพและคลิปโมเมนต์ พร้อมตั้งค่าหมวดหมู่',
-        icon: ImageIcon,
-      },
-      {
         id: 'artists',
         label: 'ข้อมูลศิลปิน & เมมเบอร์',
         hint: 'แก้ไขโปรไฟล์สมาชิก DICE ทั้ง 10 คนและข้อมูลน่ารู้',
@@ -263,18 +239,6 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
         label: 'ข้อความติดต่อ (Inbox)',
         hint: 'อ่าน ตอบกลับ และอัปเดตสถานะข้อความที่พี่ไพรซ์ส่งมาจากหน้าติดต่อ',
         icon: Inbox,
-      },
-      {
-        id: 'little-galaxy',
-        label: 'A Little Galaxy for DICE',
-        hint: 'ตรวจสอบและดูแลข้อความดวงดาวที่แฟนคลับส่งเข้ามาในกาแล็กซี 3 มิติ',
-        icon: Star,
-      },
-      {
-        id: 'fansub',
-        label: 'FANSUB (คลังวิดีโอซับไทย/อังกฤษ)',
-        hint: 'เพิ่ม แก้ไข คลิปและไฟล์ซับไตเติล (.SRT/.VTT) THAI SUB / ENG SUB ในหน้า /fansub',
-        icon: Subtitles,
       },
       {
         id: 'letter-to-sonray',
@@ -416,7 +380,6 @@ function AdminDashboardShell({
   const [syncWarning, setSyncWarning] = useState(false);
   const saveTimerRef = useRef<number | null>(null);
   const [contactStats, setContactStats] = useState<{ total: number; newCount: number } | null>(null);
-  const [galaxyStarCount, setGalaxyStarCount] = useState<number | null>(null);
   const [overviewStats, setOverviewStats] = useState<{
     totalNews: number;
     publishedNews: number;
@@ -424,11 +387,8 @@ function AdminDashboardShell({
     upcomingEvents: number;
     pastEvents: number;
     totalWorks: number;
-    totalGalleryImages: number;
     totalMembers: number;
     totalFaqs: number;
-    totalGalaxyStars: number;
-    openGalaxyReports: number;
     totalContactMessages: number;
     unreadContactMessages: number;
     totalPageviews: number;
@@ -472,11 +432,8 @@ function AdminDashboardShell({
               upcomingEvents?: number;
               pastEvents?: number;
               totalWorks?: number;
-              totalGalleryImages?: number;
               totalMembers?: number;
               totalFaqs?: number;
-              totalGalaxyStars?: number;
-              openGalaxyReports?: number;
               totalContactMessages?: number;
               unreadContactMessages?: number;
               totalPageviews?: number;
@@ -494,11 +451,8 @@ function AdminDashboardShell({
               upcomingEvents: s.upcomingEvents ?? 0,
               pastEvents: s.pastEvents ?? 0,
               totalWorks: s.totalWorks ?? 0,
-              totalGalleryImages: s.totalGalleryImages ?? 0,
               totalMembers: s.totalMembers ?? 0,
               totalFaqs: s.totalFaqs ?? 0,
-              totalGalaxyStars: s.totalGalaxyStars ?? 0,
-              openGalaxyReports: s.openGalaxyReports ?? 0,
               totalContactMessages: s.totalContactMessages ?? 0,
               unreadContactMessages: s.unreadContactMessages ?? 0,
               totalPageviews: s.totalPageviews ?? 0,
@@ -510,20 +464,11 @@ function AdminDashboardShell({
               total: s.totalContactMessages ?? 0,
               newCount: s.unreadContactMessages ?? 0,
             });
-            if (typeof s.totalGalaxyStars === 'number') {
-              setGalaxyStarCount(s.totalGalaxyStars);
-            }
           }
         }
       } catch {
         // Ignore transient network errors
       }
-    }
-    try {
-      const galaxy = await fetchGalaxyMessages({ limit: 1, offset: 0 });
-      setGalaxyStarCount(galaxy.totalCount);
-    } catch {
-      // Ignore transient network errors
     }
   }, [accessToken]);
 
@@ -663,7 +608,6 @@ function AdminDashboardShell({
       schedules: cmsStore.getSchedules().length,
       news: cmsStore.getNews().length,
       works: cmsStore.getWorks().length,
-      gallery: cmsStore.getGalleryItems().length,
       members: cmsStore.getArtists().length,
       faqs: cmsStore.getFaqs().length,
     };
@@ -681,11 +625,9 @@ function AdminDashboardShell({
     if (id === 'schedule') return `${cmsCounts.schedules} งาน`;
     if (id === 'news') return `${cmsCounts.news} ข่าว`;
     if (id === 'works') return `${cmsCounts.works} ผลงาน`;
-    if (id === 'gallery') return `${cmsCounts.gallery} รายการ`;
     if (id === 'artists') return `${cmsCounts.members} เมมเบอร์`;
     if (id === 'faqs') return `${cmsCounts.faqs} คำถาม`;
     if (id === 'contact-inbox' && contactStats) return `${contactStats.newCount} ข้อความใหม่`;
-    if (id === 'little-galaxy' && galaxyStarCount !== null) return `${galaxyStarCount} ดวงดาว`;
     if (id === 'admin-users') {
       return adminUser?.role === 'Super Admin' ? 'Super Admin Only' : 'จำกัดสิทธิ์';
     }
@@ -699,12 +641,8 @@ function AdminDashboardShell({
     if (id === 'schedule') return String(cmsCounts.schedules);
     if (id === 'news') return String(cmsCounts.news);
     if (id === 'works') return String(cmsCounts.works);
-    if (id === 'gallery') return String(cmsCounts.gallery);
     if (id === 'artists') return String(cmsCounts.members);
     if (id === 'faqs') return String(cmsCounts.faqs);
-    if (id === 'little-galaxy' && galaxyStarCount !== null) {
-      return galaxyStarCount.toLocaleString();
-    }
     return null;
   };
 
@@ -975,8 +913,8 @@ function AdminDashboardShell({
             </p>
             <p className="text-[11px] text-[#8E88A6] mt-1 tabular-nums">
               {overviewStats && overviewStats.draftNews > 0
-                ? `ฉบับร่าง ${overviewStats.draftNews} ข่าว · แกลเลอรี ${overviewStats.totalGalleryImages} รายการ`
-                : `แกลเลอรี ${overviewStats ? overviewStats.totalGalleryImages : cmsCounts.gallery} รายการ`}
+                ? `ฉบับร่าง ${overviewStats.draftNews} ข่าว · สมาชิก ${overviewStats.totalMembers} คน`
+                : `สมาชิก ${overviewStats ? overviewStats.totalMembers : cmsCounts.members} คน · FAQ ${overviewStats ? overviewStats.totalFaqs : cmsCounts.faqs} ข้อ`}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -1030,32 +968,32 @@ function AdminDashboardShell({
 
         <div className="p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between text-xs text-[#777584] dark:text-[#A19DB2]">
-            <span className="font-medium">A Little Galaxy & ข้อความ</span>
-            <Star className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
+            <span className="font-medium">กล่องข้อความติดต่อ & ตั้งค่า</span>
+            <Inbox className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
           </div>
           <div>
             <p className="text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8] tabular-nums tracking-tight">
-              {galaxyStarCount !== null ? galaxyStarCount.toLocaleString() : '—'}
+              {contactStats ? contactStats.newCount.toLocaleString() : '—'}
               <span className="text-xs font-normal text-[#8E88A6] ml-1.5">
-                ดวงดาว{contactStats ? ` · ${contactStats.newCount} ติดต่อใหม่` : ''}
+                ข้อความใหม่{contactStats ? ` · ทั้งหมด ${contactStats.total}` : ''}
               </span>
             </p>
           </div>
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => requestSectionChange('little-galaxy')}
+              onClick={() => requestSectionChange('contact-inbox')}
               className="text-xs font-medium text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>จัดการดาว</span>
+              <span>เปิดกล่องข้อความ</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
-              onClick={() => requestSectionChange('contact-inbox')}
+              onClick={() => requestSectionChange('settings')}
               className="text-xs font-medium text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>กล่องข้อความ</span>
+              <span>ตั้งค่าเว็บ</span>
             </button>
           </div>
         </div>
@@ -1562,25 +1500,8 @@ function AdminDashboardShell({
           {activeSection === 'news' && <AdminNewsManager />}
           {activeSection === 'schedule' && <AdminScheduleManager />}
           {activeSection === 'works' && <AdminWorksManager />}
-          {activeSection === 'gallery' && <AdminGalleryManager />}
           {activeSection === 'artists' && <AdminArtistsManager />}
           {activeSection === 'faqs' && <AdminFaqsManager />}
-          {activeSection === 'little-galaxy' && (
-            <Suspense
-              fallback={
-                <SectionLoadingFallback text="กำลังโหลดสตูดิโอจัดการ A Little Galaxy for DICE..." />
-              }
-            >
-              <AdminGalaxyManager />
-            </Suspense>
-          )}
-          {activeSection === 'fansub' && (
-            <Suspense
-              fallback={<SectionLoadingFallback text="กำลังโหลดระบบจัดการคลังวิดีโอ FANSUB..." />}
-            >
-              <AdminFansubManager />
-            </Suspense>
-          )}
           {activeSection === 'contact-inbox' && (
             <Suspense fallback={<SectionLoadingFallback text="กำลังโหลดกล่องข้อความติดต่อ..." />}>
               <AdminContactInbox />

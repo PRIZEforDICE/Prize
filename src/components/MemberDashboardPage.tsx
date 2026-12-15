@@ -6,7 +6,6 @@ import {
   Clock,
   Copy,
   Edit3,
-  ExternalLink,
   Film,
   Image as ImageIcon,
   KeyRound,
@@ -18,9 +17,7 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Trash2,
-  Upload,
   UserPlus,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -456,22 +453,6 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => onNavigate('/gallery/upload')}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#6D4AFF] hover:bg-[#5B3DF5] border border-[#8E73FF]/50 text-white text-xs font-semibold transition-colors cursor-pointer shadow-xs whitespace-nowrap"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Share Image / Video' : 'แบ่งปันรูป / วิดีโอใหม่'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/gallery')}
-              className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] hover:bg-[#E4DBFF] dark:hover:bg-[#2E2450] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#C5B6FF]" />
-              <span>{isEn ? 'Open Gallery' : 'ไปที่คลังสื่อ'}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => onNavigate('/contact')}
               className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] hover:bg-[#E4DBFF] dark:hover:bg-[#2E2450] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer whitespace-nowrap"
             >
@@ -584,36 +565,6 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
             <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
               {memberUser.googleEmail || memberUser.email}
             </p>
-          </div>
-        </div>
-
-        {/* A Little Galaxy for DICE Invitation Card */}
-        <div className="rounded-3xl border border-[#6D4AFF]/25 dark:border-[#9E87FF]/25 bg-gradient-to-r from-[#160D33] via-[#1C1240] to-[#261656] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs text-white">
-          <div className="space-y-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C4B5FD] flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>A LITTLE GALAXY FOR DICE</span>
-            </p>
-            <h2 className="text-base sm:text-lg font-bold text-white">
-              {isEn
-                ? 'Leave a Star Message for DICE in Our Little Galaxy'
-                : 'พื้นที่เล็ก ๆ ให้คุณฝากข้อความและความทรงจำถึงน้องไดซ์ทั้ง 10 คน'}
-            </h2>
-            <p className="text-xs text-[#DDD6FE]/80">
-              {isEn
-                ? 'Explore drifting dice stars and share a warm message in orbit.'
-                : 'ออกเดินทางสำรวจดวงดาวลูกเต๋าและส่งความรู้สึกดี ๆ ไว้ในวงโคจร'}
-            </p>
-          </div>
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('/little-galaxy')}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6D4AFF] hover:bg-[#7E5FFF] text-white text-xs font-semibold cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Enter Little Galaxy' : 'เข้าสู่ A Little Galaxy'}</span>
-            </button>
           </div>
         </div>
 
@@ -1028,17 +979,9 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 </p>
                 <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
                   {isEn
-                    ? 'Share a memorable DICE photo or video moment with the community.'
-                    : 'ร่วมแบ่งปันรูปภาพหรือวิดีโอความทรงจำของ DICE เข้าสู่คลังสื่อได้เลย'}
+                    ? 'Your past shared media posts appear here for account record management.'
+                    : 'รายการสื่อที่คุณเคยบันทึกไว้ในระบบจะแสดงที่นี่สำหรับจัดการข้อมูล'}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/gallery/upload')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6D4AFF] hover:bg-[#4930A8] text-white text-xs font-semibold cursor-pointer"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>{isEn ? 'Upload Image / Video' : 'อัปโหลดรูปภาพ / วิดีโอ'}</span>
-                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1097,15 +1040,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                           )}
                         </div>
 
-                        <div className="pt-2.5 border-t border-[#E6E3EF] dark:border-[#242034] flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onNavigate('/gallery', post.id)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6D4AFF] dark:text-[#B9A7FF] hover:underline cursor-pointer"
-                          >
-                            <span>{isEn ? 'View in Gallery' : 'ดูในคลังสื่อ'}</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </button>
+                        <div className="pt-2.5 border-t border-[#E6E3EF] dark:border-[#242034] flex items-center justify-end gap-2">
 
                           {confirming ? (
                             <div className="flex items-center gap-1.5">

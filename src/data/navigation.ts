@@ -8,8 +8,6 @@ export const navMenuItems: NavMenuItem[] = [
   { id: 'nav-works', label: 'ผลงาน', href: '/works', order: 5, isVisible: true, hasMegaMenu: false },
   { id: 'nav-dice', label: 'DICE', href: '/dice', order: 6, isVisible: true, hasMegaMenu: false },
   { id: 'nav-extension', label: 'Extension', href: '/extension', order: 7, isVisible: true, hasMegaMenu: false },
-  { id: 'nav-gallery', label: 'Gallery', href: '/gallery', order: 8, isVisible: true, hasMegaMenu: false },
-  { id: 'nav-little-galaxy', label: 'A Little Galaxy', href: '/little-galaxy', order: 9, isVisible: true, hasMegaMenu: false },
 ];
 
 export const megaMenuColumns: MegaMenuColumn[] = [
@@ -38,20 +36,18 @@ export const megaMenuColumns: MegaMenuColumn[] = [
       { id: 'mm-d-members', label: 'Members', href: '/dice/members', isVisible: true },
       { id: 'mm-d-about', label: 'About DICE', href: '/dice/about', isVisible: true },
       { id: 'mm-d-info', label: 'Information', href: '/dice/information', isVisible: true },
-      { id: 'mm-d-gallery', label: 'Gallery', href: '/gallery', isVisible: true },
     ],
   },
   {
     id: 'col-prize',
     heading: 'พื้นที่พี่ไพรซ์',
     englishHeading: 'PRIZE Space',
-    href: '/little-galaxy',
+    href: '/prize-guide',
     hasSubLinks: true,
     links: [
-      { id: 'mm-p-galaxy', label: 'A Little Galaxy', href: '/little-galaxy', isVisible: true },
       { id: 'mm-p-guide', label: 'คู่มือพี่ไพรซ์', href: '/prize-guide', isVisible: true },
       { id: 'mm-p-fanbase', label: 'ข้อมูลแฟนเบส', href: '/fanbase', isVisible: true },
-      { id: 'mm-p-fansub', label: 'FANSUB', href: '/fansub', isVisible: true },
+      { id: 'mm-p-fansub', label: 'FANSUB', href: 'https://fansub.prizefordice.com', isVisible: true },
     ],
   },
   {

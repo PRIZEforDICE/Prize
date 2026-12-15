@@ -116,7 +116,13 @@ function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
       m.id !== 'nav-contact' &&
       m.href !== '/contact' &&
       m.id !== 'nav-social-update' &&
-      m.href !== '/social-update'
+      m.href !== '/social-update' &&
+      m.id !== 'nav-gallery' &&
+      m.href !== '/gallery' &&
+      m.id !== 'nav-little-galaxy' &&
+      m.href !== '/little-galaxy' &&
+      m.id !== 'nav-memory-chain' &&
+      m.href !== '/memory-chain'
   );
   const hasPrizeGuide = filtered.some(
     (m) => m.id === 'nav-prize-guide' || m.href === '/prize-guide'
@@ -1197,27 +1203,20 @@ export const cmsStore = {
   resetSiteSettings: () => removeKey(KEYS.siteSettings, siteSettings),
 
   getHomepageSections: (): HomepageSectionConfig[] => {
-    const saved = readArray<HomepageSectionConfig>(KEYS.homepageSections, homepageSections);
+    const saved = readArray<HomepageSectionConfig>(KEYS.homepageSections, homepageSections).filter(
+      (sec) => sec.id !== 'little-galaxy'
+    );
+    const activeDefaults = homepageSections.filter((sec) => sec.id !== 'little-galaxy');
     if (!Array.isArray(saved) || saved.length === 0) {
-      return homepageSections;
+      return activeDefaults;
     }
     const existingIds = new Set(saved.map((item) => item.id));
-    const missing = homepageSections.filter((def) => !existingIds.has(def.id));
+    const missing = activeDefaults.filter((def) => !existingIds.has(def.id));
     if (missing.length === 0) {
       return saved;
     }
 
-    const merged = [...saved];
-    for (const item of missing) {
-      if (item.id === 'little-galaxy') {
-        const todayIdx = merged.findIndex((s) => s.id === 'today-update');
-        if (todayIdx >= 0) {
-          merged.splice(todayIdx + 1, 0, item);
-          continue;
-        }
-      }
-      merged.push(item);
-    }
+    const merged = [...saved, ...missing];
     return merged.map((sec, idx) => ({ ...sec, order: idx + 1 }));
   },
   saveHomepageSections: (sections: HomepageSectionConfig[]) =>
@@ -1236,10 +1235,18 @@ export const cmsStore = {
       ...defaultPrizeGuideConfig,
       ...saved,
       documentaryButtonLabel: resolvedDocLabel,
-      banners:
-        Array.isArray(saved.banners) && saved.banners.length > 0
-          ? saved.banners
-          : defaultPrizeGuideConfig.banners,
+      banners: (() => {
+        const defaultBanners = defaultPrizeGuideConfig.banners.filter(
+          (b) => b.id !== 'pg-gallery' && b.href !== '/gallery'
+        );
+        if (Array.isArray(saved.banners) && saved.banners.length > 0) {
+          const cleaned = saved.banners.filter(
+            (b) => b.id !== 'pg-gallery' && b.href !== '/gallery'
+          );
+          return cleaned.length > 0 ? cleaned : defaultBanners;
+        }
+        return defaultBanners;
+      })(),
       directory: {
         showDirectory: saved.directory?.showDirectory ?? defaultPrizeGuideConfig.directory!.showDirectory,
         groupSocials:

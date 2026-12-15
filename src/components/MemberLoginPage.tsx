@@ -8,7 +8,6 @@ import {
   LogIn,
   Mail,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   UserPlus,
   X,
@@ -386,14 +385,6 @@ export function MemberLoginPage({
                 >
                   <LayoutDashboard className="w-4 h-4" />
                   <span>{isEn ? 'Go to Dashboard' : 'ไปที่แดชบอร์ดของฉัน'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/gallery')}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#EFEAFF]/80 dark:bg-[#2A214B]/75 hover:bg-[#E2D8FF] text-[#4930A8] dark:text-[#EFEAFF] border border-[#6D4AFF]/25 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>{isEn ? 'Browse Gallery' : 'เปิดแกลเลอรี'}</span>
                 </button>
               </div>
             </div>

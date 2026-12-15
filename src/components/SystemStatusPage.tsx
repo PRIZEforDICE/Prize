@@ -44,24 +44,20 @@ interface SystemStatusPayload {
     website?: ServiceStatusItem;
     authentication?: ServiceStatusItem;
     database?: ServiceStatusItem;
-    littleGalaxy?: ServiceStatusItem;
   };
   services?: {
     webApi?: ServiceStatusItem;
     cmsStore?: ServiceStatusItem;
     firebaseAuth?: ServiceStatusItem;
     firebaseFirestore?: ServiceStatusItem;
-    littleGalaxy?: ServiceStatusItem;
     searchAndSeo?: ServiceStatusItem;
   };
   metrics?: {
     totalNews: number;
     totalSchedules: number;
     totalWorks: number;
-    totalGalleryItems: number;
     totalMembers: number;
     totalFaqs: number;
-    totalGalaxyStars: number;
   };
   notices?: SystemNoticeItem[];
   changelog?: ChangelogEntry[];
@@ -284,27 +280,13 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
         data?.services?.cmsStore?.status ??
         (error ? 'degraded' : 'operational'),
     },
-    {
-      key: 'littleGalaxy',
-      icon: Sparkles,
-      title: isEn ? 'Little Galaxy' : 'Little Galaxy (กาแล็กซี 3 มิติ)',
-      desc: isEn
-        ? 'Interactive 3D galaxy canvas, star search, pagination, and message persistence.'
-        : 'ระบบกาแล็กซี 3 มิติ ส่งดาวกำลังใจ ค้นหา และแบ่งหน้าโหลดข้อมูล',
-      status:
-        data?.pillars?.littleGalaxy?.status ??
-        data?.services?.littleGalaxy?.status ??
-        'operational',
-    },
   ];
 
   const metricTiles = [
     { label: isEn ? 'News Articles' : 'ข่าวสาร', value: data?.metrics?.totalNews },
     { label: isEn ? 'Schedule Events' : 'ตารางงาน', value: data?.metrics?.totalSchedules },
     { label: isEn ? 'Works & Singles' : 'ผลงานเพลง', value: data?.metrics?.totalWorks },
-    { label: isEn ? 'Gallery Media' : 'คลังภาพ & คลิป', value: data?.metrics?.totalGalleryItems },
     { label: isEn ? 'DICE Members' : 'สมาชิก DICE', value: data?.metrics?.totalMembers },
-    { label: isEn ? 'Galaxy Stars' : 'ดวงดาว Galaxy', value: data?.metrics?.totalGalaxyStars },
   ];
 
   const handleFeedbackSubmit = async (e: FormEvent) => {
@@ -476,10 +458,10 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-[#6D4AFF]" />
             <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
-              {isEn ? 'Core System Status' : 'สถานะระบบหลัก 4 ส่วน (System Status)'}
+              {isEn ? 'Core System Status' : 'สถานะระบบหลัก 3 ส่วน (System Status)'}
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {corePillars.map((svc) => {
               const Icon = svc.icon;
               const ok = svc.status === 'operational';
@@ -536,7 +518,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
               {isEn ? 'Open Help & FAQ →' : 'เปิดศูนย์ช่วยเหลือ & FAQ →'}
             </button>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {metricTiles.map((tile) => (
               <div
                 key={tile.label}

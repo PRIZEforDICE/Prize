@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Dices } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import {
   Component,
@@ -75,7 +74,7 @@ const MaintenanceScreen = lazyWithRetry(() =>
 import { OfflineIndicator, PWAInstallGuideModal } from './components/PWAInstallControls';
 import { TodayUpdateSection } from './components/TodayUpdateSection';
 import { ProtectedAdminRoute } from './components/admin/ProtectedAdminRoute';
-import { FEATURE_FLAGS, isGalleryRoutePath, isLittleGalaxyRoutePath } from './config/features';
+import { isGalleryRoutePath, isLittleGalaxyRoutePath } from './config/features';
 import { useAdminAuth } from './context/AdminAuthContext';
 import { PWAInstallProvider } from './context/PWAInstallContext';
 
@@ -102,9 +101,6 @@ const CookieConsentBanner = lazyWithRetry(() =>
 const DiceRollGimmick = lazyWithRetry(() =>
   import('./components/DiceRollGimmick').then((m) => ({ default: m.DiceRollGimmick }))
 );
-const LittleGalaxyShowcase = lazyWithRetry(() =>
-  import('./components/LittleGalaxyShowcase').then((m) => ({ default: m.LittleGalaxyShowcase }))
-);
 const Footer = lazyWithRetry(() =>
   import('./components/Footer').then((m) => ({ default: m.Footer }))
 );
@@ -129,9 +125,6 @@ const DicePages = lazyWithRetry(() =>
 );
 const FanbasePage = lazyWithRetry(() =>
   import('./components/FanbasePage').then((m) => ({ default: m.FanbasePage }))
-);
-const GallerySection = lazyWithRetry(() =>
-  import('./components/GallerySection').then((m) => ({ default: m.GallerySection }))
 );
 const HelpPage = lazyWithRetry(() =>
   import('./components/HelpPage').then((m) => ({ default: m.HelpPage }))
@@ -187,31 +180,30 @@ const ExtensionHubPage = lazyWithRetry(() =>
     default: m.ExtensionHubPage,
   }))
 );
-const LittleGalaxyPage = lazyWithRetry(() =>
-  import('./components/galaxy/LittleGalaxyPage').then((m) => ({
-    default: m.LittleGalaxyPage,
-  }))
-);
-const FansubPage = lazyWithRetry(() =>
-  import('./components/fansub/FansubPage').then((m) => ({
-    default: m.FansubPage,
-  }))
-);
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { MemberAuthProvider } from './context/MemberAuthContext';
 import { OFFICIAL_DICE_SOCIAL_LINKS } from './data/artists';
 import { cmsStore } from './services/cmsStore';
-import { prefetchGalaxyMessages } from './services/galaxyApi';
 import {
   contentRepository,
   getLoadedEnTranslations,
   loadEnTranslationsModule,
 } from './services/contentRepository';
-import { GalleryItem, NewsItem, ScheduleEvent, WorkItem, WorkSectionSlug } from './types/cms';
+import { NewsItem, ScheduleEvent, WorkItem, WorkSectionSlug } from './types/cms';
 
 const WORK_SECTION_SLUGS: WorkSectionSlug[] = ['music', 'albums'];
 const DICETUBE_EXTERNAL_URL = 'https://dicetube.prizefordice.com';
+const FANSUB_EXTERNAL_URL = 'https://fansub.prizefordice.com';
+
+function isFansubExternalPath(pathname: string): boolean {
+  return (
+    pathname === '/fansub' ||
+    pathname.startsWith('/fansub/') ||
+    pathname === '/extension/fansub' ||
+    pathname.startsWith('/extension/fansub/')
+  );
+}
 
 function getAppBasePrefix(): string {
   const rawBase = import.meta.env.BASE_URL || '/';
@@ -416,9 +408,6 @@ function AppContent() {
   const [isDark, setIsDark] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [cmsVersion, setCmsVersion] = useState(0);
-  const [galaxyPortalPhase, setGalaxyPortalPhase] = useState<'idle' | 'entering' | 'revealing'>('idle');
-  const galaxyPortalTimersRef = useRef<number[]>([]);
-  const galaxyPortalSeqRef = useRef(0);
   const hasNavigatedRef = useRef(false);
   const [adminPreviewPref, setAdminPreviewPref] = useState<'preview' | 'maintenance' | null>(() => {
     try {
@@ -432,16 +421,6 @@ function AppContent() {
   const [selectedArticle, setSelectedArticle] = useState<NewsItem | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<ScheduleEvent | null>(null);
   const [selectedWork, setSelectedWork] = useState<WorkItem | null>(null);
-  const [selectedPhoto, setSelectedPhoto] = useState<GalleryItem | null>(null);
-  const [pendingGalleryItemId, setPendingGalleryItemId] = useState<string | null>(() => {
-    try {
-      const p = normalizePath(window.location.pathname);
-      if (p !== '/gallery' && p !== '/dice/gallery') return null;
-      return new URLSearchParams(window.location.search).get('item');
-    } catch {
-      return null;
-    }
-  });
 
   const [enTranslatorMod, setEnTranslatorMod] = useState<Awaited<
     ReturnType<typeof loadEnTranslationsModule>
@@ -569,7 +548,6 @@ function AppContent() {
     schedules,
     workBlocks,
     works,
-    gallery,
     diceBlocks,
     artistInfo,
     notificationConfig,
@@ -583,7 +561,6 @@ function AppContent() {
     const rawSchedules = contentRepository.getSchedules();
     const rawWorkBlocks = contentRepository.getWorkCategoryBlocks();
     const rawWorks = contentRepository.getWorks();
-    const rawGallery = contentRepository.getGallery();
     const rawDiceBlocks = contentRepository.getDiceCategoryBlocks();
     const rawArtistInfo = contentRepository.getArtistInformation();
     const rawNotificationConfig = cmsStore.getNotificationCenterConfig();
@@ -598,7 +575,6 @@ function AppContent() {
         schedules: rawSchedules,
         workBlocks: rawWorkBlocks,
         works: rawWorks,
-        gallery: rawGallery,
         diceBlocks: rawDiceBlocks,
         artistInfo: rawArtistInfo,
         notificationConfig: rawNotificationConfig,
@@ -623,7 +599,6 @@ function AppContent() {
       schedules: tr.localizeSchedules(rawSchedules, lang),
       workBlocks: tr.localizeWorkBlocks(rawWorkBlocks, lang),
       works: tr.localizeWorkItems(rawWorks, lang),
-      gallery: tr.localizeGallery(rawGallery, lang),
       diceBlocks: tr.localizeDiceBlocks(rawDiceBlocks, lang),
       artistInfo: {
         members: tr.localizeMembers(rawArtistInfo.members, lang),
@@ -671,9 +646,6 @@ function AppContent() {
     : routeScheduleEvent;
   const activeWork = selectedWork
     ? works.find((w) => w.id === selectedWork.id) ?? selectedWork
-    : null;
-  const activePhoto = selectedPhoto
-    ? gallery.items.find((g) => g.id === selectedPhoto.id) ?? selectedPhoto
     : null;
 
   useEffect(() => {
@@ -724,30 +696,11 @@ function AppContent() {
       pathname === '/dice' ||
       pathname.startsWith('/dice/') ||
       pathname === '/information' ||
-      pathname === '/gallery' ||
-      pathname === '/gallery/upload' ||
-      pathname.startsWith('/gallery/uploader/') ||
-      pathname === '/prize-guide' ||
-      pathname === '/fanbase' ||
-      pathname === '/fanbases' ||
-      pathname === '/roadmap' ||
-      pathname === '/search' ||
-      pathname === '/extension' ||
-      pathname === '/extension/dice-chart' ||
-      pathname.startsWith('/extension/dice-chart/') ||
-      pathname === '/dice-mv-counter' ||
-      pathname === '/extension/dice-mv-counter' ||
-      pathname === '/mv-counter' ||
-      pathname === '/dice-live-count' ||
-      pathname === '/extension/dice-live-count' ||
       pathname === '/letter-to-sonray' ||
       pathname === '/dicetube' ||
-      pathname === '/little-galaxy' ||
-      pathname.startsWith('/little-galaxy/') ||
-      pathname === '/extension/fansub' ||
-      pathname.startsWith('/extension/fansub/') ||
-      pathname === '/fansub' ||
-      pathname.startsWith('/fansub/') ||
+      isLittleGalaxyRoutePath(pathname) ||
+      isGalleryRoutePath(pathname) ||
+      isFansubExternalPath(pathname) ||
       pathname === '/login' ||
       pathname === '/signup' ||
       pathname === '/forgot-password' ||
@@ -830,60 +783,28 @@ function AppContent() {
     canonicalEl.href = canonicalUrl;
   }, [pathname, activeArticle, activeEvent, news, schedules]);
 
-  const isFansubRoute =
-    pathname === '/extension/fansub' ||
-    pathname.startsWith('/extension/fansub/') ||
-    pathname === '/fansub' ||
-    pathname.startsWith('/fansub/');
-
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark || isFansubRoute) {
+    if (isDark) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-  }, [isDark, isFansubRoute]);
+  }, [isDark]);
 
   useEffect(() => {
     const onPopState = () => {
-      const nextPath = normalizePath(window.location.pathname);
-      setPathname(nextPath);
-      if (nextPath === '/gallery' || nextPath === '/dice/gallery') {
-        const itemParam = new URLSearchParams(window.location.search).get('item');
-        if (itemParam) {
-          const matched = gallery.items.find((g) => g.id === itemParam);
-          if (matched) {
-            setSelectedPhoto(matched);
-            setPendingGalleryItemId(null);
-          } else {
-            setPendingGalleryItemId(itemParam);
-          }
-        } else {
-          setSelectedPhoto(null);
-          setPendingGalleryItemId(null);
-        }
-      } else {
-        setPendingGalleryItemId(null);
-      }
+      setPathname(normalizePath(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [gallery.items]);
-
-  useEffect(() => {
-    if (!pendingGalleryItemId) return;
-    if (pathname !== '/gallery' && pathname !== '/dice/gallery') return;
-    const matched = gallery.items.find((g) => g.id === pendingGalleryItemId);
-    if (matched) {
-      setSelectedPhoto(matched);
-      setPendingGalleryItemId(null);
-    }
-  }, [pendingGalleryItemId, pathname, gallery.items]);
+  }, []);
 
   useEffect(() => {
     if (pathname === '/dicetube') {
       window.location.replace(DICETUBE_EXTERNAL_URL);
+    } else if (isFansubExternalPath(pathname)) {
+      window.location.replace(FANSUB_EXTERNAL_URL);
     }
   }, [pathname]);
 
@@ -910,30 +831,6 @@ function AppContent() {
       window.removeEventListener('unhandledrejection', onUnhandledRejection);
     };
   }, []);
-
-  const handleSelectGalleryPhoto = useCallback(
-    (photo: GalleryItem | null) => {
-      setSelectedPhoto(photo);
-      setPendingGalleryItemId(null);
-      if (pathname === '/gallery' || pathname === '/dice/gallery') {
-        try {
-          const nextUrl = new URL(window.location.href);
-          if (photo) {
-            nextUrl.searchParams.set('item', photo.id);
-          } else {
-            nextUrl.searchParams.delete('item');
-          }
-          const relativeNext = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
-          if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== relativeNext) {
-            window.history.replaceState({}, '', relativeNext);
-          }
-        } catch {
-          // Ignore URL sync failure
-        }
-      }
-    },
-    [pathname]
-  );
 
   const handleSelectNewsArticle = useCallback(
     (article: NewsItem | null) => {
@@ -967,15 +864,6 @@ function AppContent() {
     [pathname]
   );
 
-  useEffect(() => {
-    return () => {
-      for (const timerId of galaxyPortalTimersRef.current) {
-        window.clearTimeout(timerId);
-      }
-      galaxyPortalTimersRef.current = [];
-    };
-  }, []);
-
   const navigateTo = useCallback(
     (nextTarget: string, targetItemId?: string) => {
       const trimmed = nextTarget.trim();
@@ -991,9 +879,9 @@ function AppContent() {
       const target = trimmed.startsWith('#') ? `/${trimmed.slice(1)}` : trimmed;
       const [targetPathOnly, targetSearchRaw] = target.split('?');
       const normalized = normalizePath(targetPathOnly || '/');
-      if (normalized === '/dicetube') {
+      if (normalized === '/dicetube' || isFansubExternalPath(normalized)) {
         const a = document.createElement('a');
-        a.href = DICETUBE_EXTERNAL_URL;
+        a.href = normalized === '/dicetube' ? DICETUBE_EXTERNAL_URL : FANSUB_EXTERNAL_URL;
         a.target = '_blank';
         a.rel = 'noreferrer';
         a.click();
@@ -1006,81 +894,25 @@ function AppContent() {
       const effectiveItemId = targetItemId || queryItemId;
 
       const browserPath = toBrowserHistoryPath(normalized);
-      const nextUrlWithQuery =
-        (normalized === '/gallery' || normalized === '/dice/gallery') && effectiveItemId
-          ? `${browserPath}?item=${encodeURIComponent(effectiveItemId)}`
-          : targetSearchRaw
-            ? `${browserPath}?${targetSearchRaw}`
-            : browserPath;
+      const nextUrlWithQuery = targetSearchRaw ? `${browserPath}?${targetSearchRaw}` : browserPath;
 
-      const commitNavigation = () => {
-        hasNavigatedRef.current = true;
-        if (`${window.location.pathname}${window.location.search}` !== nextUrlWithQuery) {
-          window.history.pushState({}, '', nextUrlWithQuery);
-        }
-        setPathname((prev) => (prev === normalized ? prev : normalized));
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-
-        if (effectiveItemId) {
-          const matchedNews = news.find((n) => n.id === effectiveItemId);
-          if (matchedNews) setSelectedArticle(matchedNews);
-          const matchedEvent = schedules.find((s) => s.id === effectiveItemId);
-          if (matchedEvent) setSelectedEvent(matchedEvent);
-          const matchedWork = works.find((w) => w.id === effectiveItemId);
-          if (matchedWork) setSelectedWork(matchedWork);
-          const matchedPhoto = gallery.items.find((g) => g.id === effectiveItemId);
-          if (matchedPhoto) {
-            setSelectedPhoto(matchedPhoto);
-            setPendingGalleryItemId(null);
-          } else if (normalized === '/gallery' || normalized === '/dice/gallery') {
-            setPendingGalleryItemId(effectiveItemId);
-          }
-        }
-      };
-
-      const isEnteringGalaxy =
-        FEATURE_FLAGS.littleGalaxyEnabled &&
-        normalized === '/little-galaxy' &&
-        normalizePath(window.location.pathname) !== '/little-galaxy';
-      const prefersReducedMotion =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-      if (isEnteringGalaxy && !prefersReducedMotion) {
-        const seq = ++galaxyPortalSeqRef.current;
-        for (const timerId of galaxyPortalTimersRef.current) {
-          window.clearTimeout(timerId);
-        }
-        galaxyPortalTimersRef.current = [];
-
-        setGalaxyPortalPhase('entering');
-
-        const preloadPromise = Promise.all([
-          import('./components/galaxy/LittleGalaxyPage').catch(() => null),
-          prefetchGalaxyMessages(150).catch(() => null),
-        ]);
-        const minDelayPromise = new Promise<void>((resolve) => {
-          const t = window.setTimeout(resolve, 120);
-          galaxyPortalTimersRef.current.push(t);
-        });
-
-        void Promise.all([preloadPromise, minDelayPromise]).then(() => {
-          if (seq !== galaxyPortalSeqRef.current) return;
-          commitNavigation();
-          setGalaxyPortalPhase('revealing');
-          const doneTimer = window.setTimeout(() => {
-            if (seq === galaxyPortalSeqRef.current) {
-              setGalaxyPortalPhase('idle');
-            }
-          }, 220);
-          galaxyPortalTimersRef.current.push(doneTimer);
-        });
-        return;
+      hasNavigatedRef.current = true;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrlWithQuery) {
+        window.history.pushState({}, '', nextUrlWithQuery);
       }
+      setPathname((prev) => (prev === normalized ? prev : normalized));
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
 
-      commitNavigation();
+      if (effectiveItemId) {
+        const matchedNews = news.find((n) => n.id === effectiveItemId);
+        if (matchedNews) setSelectedArticle(matchedNews);
+        const matchedEvent = schedules.find((s) => s.id === effectiveItemId);
+        if (matchedEvent) setSelectedEvent(matchedEvent);
+        const matchedWork = works.find((w) => w.id === effectiveItemId);
+        if (matchedWork) setSelectedWork(matchedWork);
+      }
     },
-    [news, schedules, works, gallery.items]
+    [news, schedules, works]
   );
 
   const handleToggleTheme = useCallback(() => setIsDark((prev) => !prev), []);
@@ -1097,11 +929,6 @@ function AppContent() {
     }
   }, []);
 
-  const [adminBypassFeatureMaintenance, setAdminBypassFeatureMaintenance] = useState<{
-    littleGalaxy: boolean;
-    gallery: boolean;
-  }>({ littleGalaxy: false, gallery: false });
-
   const isMaintenanceEnabled = Boolean(siteSettings.maintenanceMode?.enabled);
   const isAdminAuthenticated =
     adminStatus === 'authenticated' &&
@@ -1111,15 +938,6 @@ function AppContent() {
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const shouldShowMaintenanceScreen =
     !isAdminRoute && isMaintenanceEnabled && !isAdminPreviewActive;
-
-  const showLittleGalaxyMaintenance =
-    isLittleGalaxyRoutePath(pathname) &&
-    !FEATURE_FLAGS.littleGalaxyEnabled &&
-    !(isAdminAuthenticated && adminBypassFeatureMaintenance.littleGalaxy);
-  const showGalleryMaintenance =
-    isGalleryRoutePath(pathname) &&
-    !FEATURE_FLAGS.galleryEnabled &&
-    !(isAdminAuthenticated && adminBypassFeatureMaintenance.gallery);
 
   useEffect(() => {
     const handleShortcut = (e: KeyboardEvent) => {
@@ -1153,7 +971,6 @@ function AppContent() {
           onSelectNews={(item) => navigateTo('/news', item.id)}
           onSelectSchedule={(item) => navigateTo('/schedule', item.id)}
           onSelectWork={(item) => navigateTo(`/works/${item.categorySlug}`, item.id)}
-          onSelectGallery={(item) => navigateTo('/gallery', item.id)}
           onNavigate={(path) => navigateTo(path)}
         />
       );
@@ -1219,22 +1036,6 @@ function AppContent() {
       return <LetterToSonrayPage onNavigate={(path) => navigateTo(path)} />;
     }
 
-    if (isLittleGalaxyRoutePath(pathname)) {
-      if (showLittleGalaxyMaintenance) {
-        return (
-          <FeatureMaintenancePage
-            feature="little-galaxy"
-            onNavigateHome={handleNavigateHome}
-            isAdminAuthenticated={isAdminAuthenticated}
-            onAdminPreviewFeature={() =>
-              setAdminBypassFeatureMaintenance((prev) => ({ ...prev, littleGalaxy: true }))
-            }
-          />
-        );
-      }
-      return null;
-    }
-
     if (pathname === '/extension') {
       return <ExtensionHubPage onNavigate={(path) => navigateTo(path)} />;
     }
@@ -1297,46 +1098,8 @@ function AppContent() {
       return <MemberDashboardPage onNavigate={navigateTo} />;
     }
 
-    if (pathname === '/dicetube') {
+    if (pathname === '/dicetube' || isFansubExternalPath(pathname)) {
       return null;
-    }
-
-    if (isGalleryRoutePath(pathname)) {
-      if (showGalleryMaintenance) {
-        return (
-          <FeatureMaintenancePage
-            feature="gallery"
-            onNavigateHome={handleNavigateHome}
-            isAdminAuthenticated={isAdminAuthenticated}
-            onAdminPreviewFeature={() =>
-              setAdminBypassFeatureMaintenance((prev) => ({ ...prev, gallery: true }))
-            }
-          />
-        );
-      }
-      let uploaderKeyFromRoute: string | null = null;
-      if (pathname.startsWith('/gallery/uploader/')) {
-        const rawKey = pathname.replace('/gallery/uploader/', '');
-        try {
-          uploaderKeyFromRoute = decodeURIComponent(rawKey);
-        } catch {
-          uploaderKeyFromRoute = rawKey;
-        }
-      }
-      return (
-        <GallerySection
-          albums={gallery.albums}
-          items={gallery.items}
-          selectedPhoto={activePhoto}
-          onSelectPhoto={handleSelectGalleryPhoto}
-          isFullPage
-          initialUploadMode={pathname === '/gallery/upload'}
-          uploaderKeyFromRoute={uploaderKeyFromRoute}
-          isDark={isDark}
-          onToggleTheme={handleToggleTheme}
-          onNavigate={(path) => navigateTo(path)}
-        />
-      );
     }
 
     if (
@@ -1417,12 +1180,6 @@ function AppContent() {
                   websiteLogo={siteSettings.websiteLogo}
                   onNavigate={(path) => navigateTo(path)}
                 />
-              );
-            case 'little-galaxy':
-              return (
-                <Suspense key="little-galaxy" fallback={<div className="min-h-[260px]" />}>
-                  <LittleGalaxyShowcase onEnterGalaxy={() => navigateTo('/little-galaxy')} />
-                </Suspense>
               );
             case 'dice-roll':
               return (
@@ -1519,45 +1276,10 @@ function AppContent() {
             onNavigateAdminLogin={handleNavigateAdminLogin}
           />
         </Suspense>
-      ) : isLittleGalaxyRoutePath(pathname) && !showLittleGalaxyMaintenance ? (
-        <Suspense fallback={<div className="min-h-screen bg-[#050311]" />}>
-          <LittleGalaxyPage onNavigateHome={handleNavigateHome} />
+      ) : isLittleGalaxyRoutePath(pathname) || isGalleryRoutePath(pathname) ? (
+        <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#0D0C12]" />}>
+          <FeatureMaintenancePage />
         </Suspense>
-      ) : isFansubRoute ? (
-        <div className="relative min-h-screen bg-[#0D0C12] text-[#F4F3F8] flex flex-col">
-          <Suspense fallback={<div className="min-h-screen bg-[#0D0C12]" />}>
-            <RouteErrorBoundary resetKey={pathname} onResetHome={handleNavigateHome}>
-              <FansubPage
-                pathname={pathname}
-                settings={siteSettings}
-                onNavigate={(path) => navigateTo(path)}
-              />
-            </RouteErrorBoundary>
-          </Suspense>
-        </div>
-      ) : isGalleryRoutePath(pathname) && !showGalleryMaintenance ? (
-        <div
-          key="gallery-shell"
-          className="relative min-h-screen bg-[#FFFFFF] dark:bg-[#0D0C12] text-[#22212A] dark:text-[#F4F3F8]"
-        >
-          <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0D0C12]" />}>
-            <RouteErrorBoundary resetKey={pathname} onResetHome={handleNavigateHome}>
-              <motion.div
-                initial={hasNavigatedRef.current ? { opacity: 0.72, y: 6 } : false}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {renderPublicPage()}
-              </motion.div>
-            </RouteErrorBoundary>
-          </Suspense>
-          <Suspense fallback={null}>
-            <CookieConsentBanner onNavigate={(path) => navigateTo(path)} />
-          </Suspense>
-          <Suspense fallback={null}>
-            <MemberPortalModal onNavigate={(path) => navigateTo(path)} />
-          </Suspense>
-        </div>
       ) : (
         <div className="relative min-h-screen bg-[#FFFFFF] dark:bg-[#0D0C12] text-[#22212A] dark:text-[#F4F3F8] flex flex-col">
           <DiceBackgroundDecor />
@@ -1622,9 +1344,6 @@ function AppContent() {
                 onSelectWork={(item) => {
                   navigateTo(`/works/${item.categorySlug}`, item.id);
                 }}
-                onSelectGallery={(item) => {
-                  navigateTo('/gallery', item.id);
-                }}
                 onJumpToSection={(target) => navigateTo(target)}
               />
             </Suspense>
@@ -1643,35 +1362,6 @@ function AppContent() {
             onNavigateAdmin={handleNavigateAdmin}
           />
         </Suspense>
-      )}
-
-      {galaxyPortalPhase !== 'idle' && (
-        <div
-          aria-hidden="true"
-          className={`fixed inset-0 z-[120] flex items-center justify-center bg-[radial-gradient(circle_at_center,#1E1148_0%,#09041D_56%,#04020D_100%)] text-white transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            galaxyPortalPhase === 'revealing'
-              ? 'opacity-0 scale-105 pointer-events-none'
-              : 'opacity-100 scale-100'
-          }`}
-        >
-          <div className="relative flex flex-col items-center justify-center gap-4 px-6 text-center">
-            <div className="relative flex items-center justify-center w-24 h-24">
-              <span className="galaxy-portal-ring-a absolute inset-0 rounded-full border border-[#C4B5FD]/55 shadow-[0_0_28px_rgba(167,139,250,0.45)]" />
-              <span className="galaxy-portal-ring-b absolute inset-2 rounded-full border border-dashed border-[#DDD6FE]/40" />
-              <div className="galaxy-portal-core relative w-14 h-14 rounded-2xl border border-[#DDD6FE]/45 bg-gradient-to-br from-[#7C5CFF]/60 to-[#2D1A66]/85 flex items-center justify-center shadow-[0_0_40px_rgba(109,74,255,0.68)]">
-                <Dices className="w-7 h-7 text-[#F8F6FF]" />
-              </div>
-            </div>
-            <div className="space-y-1">
-              <p className="text-[11px] font-medium tracking-[0.26em] uppercase text-[#C4B5FD]/90">
-                A Little Galaxy for DICE
-              </p>
-              <p className="text-xs sm:text-sm text-[#EDE9FE]/85">
-                {lang === 'en' ? 'Entering Little Galaxy...' : 'กำลังพาเข้าสู่ Little Galaxy...'}
-              </p>
-            </div>
-          </div>
-        </div>
       )}
 
       <OfflineIndicator />

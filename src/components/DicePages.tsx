@@ -1178,14 +1178,6 @@ export function DicePages({
                 <span>{isEn ? 'Fan FAQ & Guide' : 'คำถามที่พบบ่อย (FAQ)'}</span>
                 <ArrowUpRight className="w-3 h-3 text-[#6D4AFF]" />
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('/little-galaxy')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#EFEAFF] dark:bg-[#251D40] border border-[#DFD6FF]/85 dark:border-[#392E63] hover:border-[#6D4AFF] text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF] cursor-pointer transition-colors"
-              >
-                <span>Little Galaxy</span>
-                <ArrowUpRight className="w-3 h-3" />
-              </button>
             </div>
           </div>
         </div>

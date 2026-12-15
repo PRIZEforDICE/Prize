@@ -1,8 +1,6 @@
 import type { Request } from 'express';
 import { artistMembers, OFFICIAL_DICE_SOCIAL_LINKS } from './src/data/artists.ts';
 import { defaultFaqs } from './src/data/faqs.ts';
-import { FANSUB_MAINTENANCE_ENABLED } from './src/data/fansubDefaults.ts';
-import { FEATURE_FLAGS } from './src/config/features.ts';
 import { newsItems as defaultNewsItems } from './src/data/news.ts';
 import { scheduleEvents as defaultSchedules } from './src/data/schedules.ts';
 import { siteSettings as defaultSiteSettings } from './src/data/siteSettings.ts';
@@ -58,11 +56,10 @@ const STATIC_KNOWN_PATHS = new Set<string>([
   '/dice-mv-counter',
   '/extension/dice-mv-counter',
   '/mv-counter',
-  '/extension/fansub',
   '/letter-to-sonray',
   '/dicetube',
   '/little-galaxy',
-  '/fansub',
+  '/memory-chain',
   '/login',
   '/signup',
   '/forgot-password',
@@ -83,9 +80,7 @@ const SITEMAP_PATHS: { path: string; changefreq: string; priority: string }[] = 
   { path: '/works', changefreq: 'weekly', priority: '0.9' },
   { path: '/works/music', changefreq: 'weekly', priority: '0.8' },
   { path: '/works/albums', changefreq: 'monthly', priority: '0.8' },
-  { path: '/gallery', changefreq: 'daily', priority: '0.85' },
   { path: '/prize-guide', changefreq: 'weekly', priority: '0.85' },
-  { path: '/little-galaxy', changefreq: 'daily', priority: '0.85' },
   { path: '/about', changefreq: 'monthly', priority: '0.75' },
   { path: '/contact', changefreq: 'monthly', priority: '0.7' },
   { path: '/help', changefreq: 'monthly', priority: '0.7' },
@@ -93,7 +88,6 @@ const SITEMAP_PATHS: { path: string; changefreq: string; priority: string }[] = 
   { path: '/extension', changefreq: 'weekly', priority: '0.65' },
   { path: '/extension/dice-chart', changefreq: 'weekly', priority: '0.6' },
   { path: '/extension/dice-live-count', changefreq: 'daily', priority: '0.75' },
-  { path: '/fansub', changefreq: 'weekly', priority: '0.85' },
   { path: '/letter-to-sonray', changefreq: 'monthly', priority: '0.55' },
   { path: '/roadmap', changefreq: 'monthly', priority: '0.55' },
   { path: '/fanbase', changefreq: 'weekly', priority: '0.55' },
@@ -379,19 +373,16 @@ export function findScheduleByRoutePath(pathname: string, snap: CmsContentSnapsh
 export function isKnownSpaRoute(rawPath: string, cmsState?: Record<string, unknown>): boolean {
   const pathname = normalizeRoutePath(rawPath);
   if (STATIC_KNOWN_PATHS.has(pathname)) return true;
-  if (pathname.startsWith('/gallery/uploader/') && pathname.length > '/gallery/uploader/'.length) {
+  if (pathname.startsWith('/gallery/') && pathname.length > '/gallery/'.length) {
     return true;
   }
   if (pathname.startsWith('/little-galaxy/') && pathname.length > '/little-galaxy/'.length) {
     return true;
   }
+  if (pathname.startsWith('/memory-chain/') && pathname.length > '/memory-chain/'.length) {
+    return true;
+  }
   if (pathname.startsWith('/extension/dice-chart/') && pathname.length > '/extension/dice-chart/'.length) {
-    return true;
-  }
-  if (pathname.startsWith('/extension/fansub/') && pathname.length > '/extension/fansub/'.length) {
-    return true;
-  }
-  if (pathname.startsWith('/fansub/') && pathname.length > '/fansub/'.length) {
     return true;
   }
   if (pathname.startsWith('/admin/') && pathname.length > '/admin/'.length) {
@@ -907,12 +898,6 @@ export function buildSitemapXml(origin: string, cmsState?: Record<string, unknow
   const defaultLastmod = new Date(updatedMs).toISOString().slice(0, 10);
 
   const entries: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = SITEMAP_PATHS
-    .filter(
-      (entry) =>
-        !(FANSUB_MAINTENANCE_ENABLED && entry.path === '/fansub') &&
-        !(!FEATURE_FLAGS.galleryEnabled && entry.path === '/gallery') &&
-        !(!FEATURE_FLAGS.littleGalaxyEnabled && entry.path === '/little-galaxy')
-    )
     .map(
       (entry) => ({
         loc: `${origin}${entry.path}`,
@@ -967,7 +952,7 @@ export function buildLlmsTxt(origin: string, cmsState?: Record<string, unknown>)
   return [
     `# ${snap.websiteName}`,
     '',
-    `> Independent fan-operated information platform for T-Pop boy group DICE (SONRAY MUSIC), providing live #DICESCHEDULE updates, complete discography and studio albums, news, high-resolution fan gallery, and profiles for all 10 DICE members.`,
+    `> Independent fan-operated information platform for T-Pop boy group DICE (SONRAY MUSIC), providing live #DICESCHEDULE updates, complete discography and studio albums, news, and profiles for all 10 DICE members.`,
     '',
     `Contact: ${snap.contactEmail}`,
     '',
@@ -978,15 +963,8 @@ export function buildLlmsTxt(origin: string, cmsState?: Record<string, unknown>)
     `- [Schedule (#DICESCHEDULE)](${origin}/schedule): Calendar of upcoming open events, closed events, and broadcasts`,
     `- [News & Announcements](${origin}/news): Latest news, recaps, and event announcements`,
     `- [Music & Discography](${origin}/works): Complete catalog of singles, POSSIBILITIES (1st Studio Album), and unit releases`,
-    ...(FEATURE_FLAGS.galleryEnabled
-      ? [`- [Fan Gallery](${origin}/gallery): Photo and video gallery curated with PRIZE fandom`]
-      : []),
-    ...(FEATURE_FLAGS.littleGalaxyEnabled
-      ? [
-          `- [A Little Galaxy for DICE](${origin}/little-galaxy): Standalone interactive galaxy where fans leave heartfelt star messages for the 10 DICE members`,
-        ]
-      : []),
     `- [P'PRIZE Guide](${origin}/prize-guide): Starter guide and official SONRAY MUSIC / DICE links`,
+    `- [FANSUB](https://fansub.prizefordice.com): Thai and English fansub video archive on fansub.prizefordice.com`,
     '',
     '## Organization, Support & Legal',
     `- [About Website](${origin}/about): About prizefordice.com and platform mission`,
@@ -1247,23 +1225,15 @@ export function renderCompactSsrBody(
       )
       .join('');
     mainSectionHtml = `<section><h2>สมาชิกวง DICE ทั้ง 10 คน (SONRAY MUSIC)</h2><p><a href="/dice">ภาพรวมวง DICE</a> · <a href="/dice/members">สมาชิก 10 คน</a> · <a href="/dice/about">ความหมายชื่อวงและยูนิต</a> · <a href="/dice/information">ประวัติและเส้นทางเดบิวต์</a></p><ul>${memberList}</ul></section>`;
-  } else if (pathname.startsWith('/gallery')) {
-    mainSectionHtml = FEATURE_FLAGS.galleryEnabled
-      ? `<section><h2>คลังภาพและวิดีโอวง DICE (PRIZE Gallery)</h2><p>พื้นที่รวบรวมภาพถ่าย วิดีโอสเตจ และโมเมนต์ของสมาชิกวง DICE ทั้ง 10 คนจากแฟนคลับ PRIZE</p><p><a href="/dice/members">รู้จักสมาชิก DICE</a> · <a href="/schedule">ตารางงาน DICE</a> · <a href="/news">ข่าว DICE</a></p></section>`
-      : `<section><h2>Gallery — ขออภัยในความไม่สะดวก อยู่ในระหว่างการปรับปรุง</h2><p>หน้าคลังภาพ Gallery ขออภัยในความไม่สะดวก อยู่ในระหว่างการปรับปรุง</p><p><a href="/">กลับหน้าหลัก PRIZE FOR DICE</a></p></section>`;
-  } else if (pathname === '/little-galaxy' || pathname.startsWith('/little-galaxy/') || pathname === '/memory-chain' || pathname.startsWith('/memory-chain/')) {
-    mainSectionHtml = FEATURE_FLAGS.littleGalaxyEnabled
-      ? `<section><h2>A Little Galaxy for DICE</h2><p><a href="/">PRIZE FOR DICE Home</a></p></section>`
-      : `<section><h2>A Little Galaxy — ขออภัยในความไม่สะดวก อยู่ในระหว่างการปรับปรุง</h2><p>หน้า A Little Galaxy ขออภัยในความไม่สะดวก อยู่ในระหว่างการปรับปรุง</p><p><a href="/">กลับหน้าหลัก PRIZE FOR DICE</a></p></section>`;
   } else if (
-    pathname === '/extension/fansub' ||
-    pathname.startsWith('/extension/fansub/') ||
-    pathname === '/fansub' ||
-    pathname.startsWith('/fansub/')
+    pathname.startsWith('/gallery') ||
+    pathname === '/dice/gallery' ||
+    pathname === '/little-galaxy' ||
+    pathname.startsWith('/little-galaxy/') ||
+    pathname === '/memory-chain' ||
+    pathname.startsWith('/memory-chain/')
   ) {
-    mainSectionHtml = FANSUB_MAINTENANCE_ENABLED
-      ? `<section><h2>FANSUB — ปิดปรับปรุงชั่วคราว</h2><p>หน้า FANSUB อยู่ระหว่างปิดปรับปรุงชั่วคราว (เปิดให้เฉพาะผู้ดูแลระบบเข้าชมได้เท่านั้น)</p><p><a href="/">PRIZE FOR DICE Home</a></p></section>`
-      : `<section><h2>FANSUB BY PRIZE FOR DICE</h2><p>Enjoy PRIZE FOR DICE contents with Thai and English subtitles (THAI SUB / ENG SUB).</p><p><a href="/fansub">Browse FANSUB Video Library</a> · <a href="/">PRIZE FOR DICE Home</a></p></section>`;
+    mainSectionHtml = `<section><p>เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว</p><p>- จากทีมงาน PRIZE FOR DICE -</p><p>Due to an unexpected error, this service has been temporarily suspended.</p><p>- PRIZE FOR DICE Team -</p></section>`;
   } else {
     const newsList = snap.news
       .slice(0, 5)
@@ -1287,13 +1257,7 @@ export function renderCompactSsrBody(
       .map((m) => `${escapeHtml(m.stageName)}${m.thaiName ? ` (${escapeHtml(m.thaiName)})` : ''}`)
       .join(', ');
 
-    const worksExtraLinks = [
-      '<a href="/works">ดูผลงานเพลงและอัลบั้มทั้งหมด →</a>',
-      ...(FEATURE_FLAGS.galleryEnabled ? ['<a href="/gallery">เปิดคลังภาพ Gallery</a>'] : []),
-      ...(FEATURE_FLAGS.littleGalaxyEnabled
-        ? ['<a href="/little-galaxy">A Little Galaxy for DICE</a>']
-        : []),
-    ].join(' · ');
+    const worksExtraLinks = '<a href="/works">ดูผลงานเพลงและอัลบั้มทั้งหมด →</a>';
 
     mainSectionHtml = [
       `<section><h2>วง DICE (ไดซ์) — SONRAY MUSIC</h2><p>DICE is a 10-member T-Pop boy group under SONRAY MUSIC (debuted March 19, 2024): ${membersSummary}. <a href="/dice/members">ดูประวัติสมาชิกทั้ง 10 คน</a> · <a href="/dice/about">ความหมายชื่อวงและยูนิต</a></p></section>`,

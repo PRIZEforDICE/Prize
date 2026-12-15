@@ -1,4 +1,4 @@
-import { Calendar, HelpCircle, Image as ImageIcon, Newspaper, PlayCircle, Search, User } from 'lucide-react';
+import { Calendar, HelpCircle, Newspaper, PlayCircle, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -6,24 +6,22 @@ import {
   getLoadedEnTranslations,
   loadEnTranslationsModule,
 } from '../services/contentRepository';
-import { GalleryItem, NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
+import { NewsItem, ScheduleEvent, WorkItem } from '../types/cms';
 import { DiceMark, DicePrismStrip } from './DiceMark';
 
 interface SearchPageProps {
   onSelectNews: (item: NewsItem) => void;
   onSelectSchedule: (item: ScheduleEvent) => void;
   onSelectWork: (item: WorkItem) => void;
-  onSelectGallery: (item: GalleryItem) => void;
   onNavigate: (path: string) => void;
 }
 
-type TabKey = 'all' | 'news' | 'schedules' | 'works' | 'gallery' | 'artists' | 'faqs';
+type TabKey = 'all' | 'news' | 'schedules' | 'works' | 'artists' | 'faqs';
 
 export function SearchPage({
   onSelectNews,
   onSelectSchedule,
   onSelectWork,
-  onSelectGallery,
   onNavigate,
 }: SearchPageProps) {
   const { lang, isEn } = useLanguage();
@@ -51,7 +49,6 @@ export function SearchPage({
     results.news.length +
     results.schedules.length +
     results.works.length +
-    results.gallery.length +
     results.artists.length +
     results.faqs.length;
 
@@ -62,7 +59,6 @@ export function SearchPage({
     { id: 'news', label: isEn ? 'News' : 'ข่าวสาร', count: results.news.length },
     { id: 'schedules', label: isEn ? 'Schedule' : 'ตารางงาน', count: results.schedules.length },
     { id: 'works', label: isEn ? 'Works' : 'ผลงาน', count: results.works.length },
-    { id: 'gallery', label: isEn ? 'Gallery' : 'คลังภาพ', count: results.gallery.length },
     { id: 'artists', label: isEn ? 'DICE Members' : 'สมาชิก DICE', count: results.artists.length },
     { id: 'faqs', label: isEn ? 'FAQ' : 'คำถามที่พบบ่อย', count: results.faqs.length },
   ];
@@ -83,8 +79,8 @@ export function SearchPage({
           </h1>
           <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
             {isEn
-              ? 'Search news, #DICESCHEDULE events, songs, albums, shows, photo gallery, and all 10 members in one place.'
-              : 'พิมพ์หาข่าวสาร ตารางงาน #DICESCHEDULE เพลง อัลบั้ม คลังภาพ หรือชื่อเมมเบอร์ทั้ง 10 คนได้เลยค้าบ'}
+              ? 'Search news, #DICESCHEDULE events, songs, albums, shows, and all 10 members in one place.'
+              : 'พิมพ์หาข่าวสาร ตารางงาน #DICESCHEDULE เพลง อัลบั้ม หรือชื่อเมมเบอร์ทั้ง 10 คนได้เลยค้าบ'}
           </p>
         </div>
 
@@ -246,32 +242,6 @@ export function SearchPage({
                           </p>
                           <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
                             {member.position} · {isEn ? 'Birthday' : 'วันเกิด'} {member.birthday}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {(activeTab === 'all' || activeTab === 'gallery') && results.gallery.length > 0 && (
-                <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
-                    {isEn ? 'Photo Gallery' : 'คลังภาพ'} ({results.gallery.length})
-                  </h2>
-                  <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
-                    {results.gallery.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onSelectGallery(item)}
-                        className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
-                      >
-                        <ImageIcon className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
-                            {item.albumTitle} · {item.date}
                           </p>
                         </div>
                       </button>

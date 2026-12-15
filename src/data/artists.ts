@@ -411,13 +411,4 @@ export const defaultDiceCategoryBlocks: DiceCategoryBlock[] = [
     coverImage: '/src/assets/images/news_lead_showcase_1795877650029.jpg',
     images: [],
   },
-  {
-    slug: 'gallery',
-    label: 'Gallery',
-    englishLabel: 'PRIZE & DICE Archive',
-    description: 'คลังภาพสเตจ เบื้องหลัง อีดิทอเรียล และพื้นที่แบ่งปันภาพศิลปินสำหรับชาว PRIZE ทุกคน',
-    href: '/gallery',
-    coverImage: '/src/assets/images/gallery_fan_ocean_1795877650776.jpg',
-    images: [],
-  },
 ];

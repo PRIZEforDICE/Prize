@@ -49,20 +49,6 @@ const SCOPE_ITEMS = [
     descTh: 'พื้นที่รวบรวมข้อมูล ประวัติ และรายละเอียดของสมาชิกวง DICE',
     descEn: 'Profiles, background, and member details for all 10 members of DICE.',
   },
-  {
-    name: 'Gallery',
-    href: '/gallery',
-    descTh: 'คลังภาพและพื้นที่รวบรวมสื่อที่เกี่ยวข้องกับศิลปิน',
-    descEn: 'Curated photo archive and community media gallery.',
-  },
-  {
-    name: 'A Little Galaxy for DICE',
-    href: '/little-galaxy',
-    descTh:
-      'โปรเจกต์ออนไลน์ที่เปิดโอกาสให้แฟนคลับร่วมสร้างดวงดาวและส่งข้อความ ความรู้สึก และกำลังใจถึงศิลปิน เพื่อรวบรวมความทรงจำและความรักที่แฟนคลับมีต่อวง DICE',
-    descEn:
-      'Interactive 3D galaxy where fans create stars and send heartfelt messages, memories, and encouragement to DICE.',
-  },
 ];
 
 const NON_PROFIT_RULES_TH = [

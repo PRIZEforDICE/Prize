@@ -1401,7 +1401,7 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
       pg.documentaryButtonLabel = 'DOCUMENTARY OF DICE';
       pgChanged = true;
     }
-    if (!FEATURE_FLAGS.galleryEnabled && Array.isArray(pg.banners)) {
+    if (Array.isArray(pg.banners)) {
       pg.banners = (pg.banners as Array<Record<string, unknown>>).filter(
         (b) => b && b.id !== 'pg-gallery' && b.href !== '/gallery'
       );
@@ -1412,11 +1412,29 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
     }
   }
 
-  if (!FEATURE_FLAGS.littleGalaxyEnabled && Array.isArray(nextState.homepageSections)) {
+  if (Array.isArray(nextState.homepageSections)) {
     nextState = {
       ...nextState,
-      homepageSections: (nextState.homepageSections as Array<Record<string, unknown>>).map((sec) =>
-        sec && sec.id === 'little-galaxy' ? { ...sec, visible: false } : sec
+      homepageSections: (nextState.homepageSections as Array<Record<string, unknown>>)
+        .filter((sec) => sec && sec.id !== 'little-galaxy')
+        .map((sec, idx) => ({ ...sec, order: idx + 1 })),
+    };
+  }
+
+  if (Array.isArray(nextState.diceCategoryBlocks)) {
+    nextState = {
+      ...nextState,
+      diceCategoryBlocks: (nextState.diceCategoryBlocks as Array<Record<string, unknown>>).filter(
+        (b) => b && b.slug !== 'gallery' && b.href !== '/gallery'
+      ),
+    };
+  }
+
+  if (Array.isArray(nextState.todayUpdates)) {
+    nextState = {
+      ...nextState,
+      todayUpdates: (nextState.todayUpdates as Array<Record<string, unknown>>).map((tu) =>
+        tu && tu.linkUrl === '/gallery' ? { ...tu, linkUrl: '/news' } : tu
       ),
     };
   }
@@ -1433,7 +1451,11 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
         m.id !== 'nav-universe' &&
         m.href !== '/universe' &&
         m.id !== 'nav-memory-chain' &&
-        m.href !== '/memory-chain'
+        m.href !== '/memory-chain' &&
+        m.id !== 'nav-gallery' &&
+        m.href !== '/gallery' &&
+        m.id !== 'nav-little-galaxy' &&
+        m.href !== '/little-galaxy'
     );
     const hasPrizeGuide = filteredMenus.some(
       (m) => m.id === 'nav-prize-guide' || m.href === '/prize-guide'
@@ -1467,32 +1489,6 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
         }
       }
     }
-    const hasGalleryNav = filteredMenus.some(
-      (m) => m.id === 'nav-gallery' || m.href === '/gallery'
-    );
-    if (!hasGalleryNav) {
-      filteredMenus.push({
-        id: 'nav-gallery',
-        label: 'Gallery',
-        href: '/gallery',
-        order: 8,
-        isVisible: true,
-        hasMegaMenu: false,
-      });
-    }
-    const hasLittleGalaxyNav = filteredMenus.some(
-      (m) => m.id === 'nav-little-galaxy' || m.href === '/little-galaxy'
-    );
-    if (!hasLittleGalaxyNav) {
-      filteredMenus.push({
-        id: 'nav-little-galaxy',
-        label: 'A Little Galaxy',
-        href: '/little-galaxy',
-        order: 9,
-        isVisible: true,
-        hasMegaMenu: false,
-      });
-    }
     filteredMenus.sort((a, b) => Number(a.order ?? 99) - Number(b.order ?? 99));
     nextState = { ...nextState, menus: filteredMenus };
   }
@@ -1500,48 +1496,48 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
   if (Array.isArray(nextState.megaMenuColumns)) {
     const cleanedColumns = (nextState.megaMenuColumns as Array<Record<string, unknown>>).map((col) => {
       if (!col || !Array.isArray(col.links)) return col;
-      const filteredLinks = (col.links as Array<Record<string, unknown>>).filter(
-        (lnk) =>
-          lnk &&
-          lnk.id !== 'mm-all-social-update' &&
-          lnk.href !== '/social-update' &&
-          lnk.id !== 'mm-ext-fansub' &&
-          lnk.href !== '/extension/fansub' &&
-          !(col.id === 'col-works' && (lnk.id === 'mm-w-fansub' || lnk.href === '/fansub'))
-      );
-      if (col.id === 'col-dice') {
-        const hasGalleryLink = filteredLinks.some(
-          (lnk) => lnk.id === 'mm-d-gallery' || lnk.href === '/gallery'
-        );
-        if (!hasGalleryLink) {
-          filteredLinks.push({
-            id: 'mm-d-gallery',
-            label: 'Gallery',
-            href: '/gallery',
-            isVisible: true,
-          });
-        }
-      }
+      const filteredLinks = (col.links as Array<Record<string, unknown>>)
+        .filter(
+          (lnk) =>
+            lnk &&
+            lnk.id !== 'mm-all-social-update' &&
+            lnk.href !== '/social-update' &&
+            lnk.id !== 'mm-ext-fansub' &&
+            lnk.href !== '/extension/fansub' &&
+            lnk.id !== 'mm-d-gallery' &&
+            lnk.href !== '/gallery' &&
+            lnk.id !== 'mm-p-galaxy' &&
+            lnk.href !== '/little-galaxy' &&
+            lnk.id !== 'mm-all-little-galaxy' &&
+            lnk.id !== 'mm-all-memory-chain' &&
+            lnk.href !== '/memory-chain' &&
+            lnk.id !== 'mm-all-universe' &&
+            lnk.href !== '/universe' &&
+            !(col.id === 'col-works' && (lnk.id === 'mm-w-fansub' || lnk.href === '/fansub'))
+        )
+        .map((lnk) => {
+          if (lnk.id === 'mm-p-fansub' || lnk.href === '/fansub' || lnk.href === '/extension/fansub') {
+            return { ...lnk, href: 'https://fansub.prizefordice.com' };
+          }
+          return lnk;
+        });
+
+      const nextCol =
+        col.id === 'col-prize' && col.href === '/little-galaxy'
+          ? { ...col, href: '/prize-guide' }
+          : col;
+
       if (col.id === 'col-prize') {
-        const hasGalaxyLink = filteredLinks.some(
-          (lnk) => lnk.id === 'mm-p-galaxy' || lnk.href === '/little-galaxy'
-        );
-        if (!hasGalaxyLink) {
-          filteredLinks.unshift({
-            id: 'mm-p-galaxy',
-            label: 'A Little Galaxy',
-            href: '/little-galaxy',
-            isVisible: true,
-          });
-        }
         const hasFansubLink = filteredLinks.some(
-          (lnk) => lnk.id === 'mm-p-fansub' || lnk.href === '/fansub'
+          (lnk) =>
+            lnk.id === 'mm-p-fansub' ||
+            String(lnk.href || '').includes('fansub.prizefordice.com')
         );
         if (!hasFansubLink) {
           filteredLinks.push({
             id: 'mm-p-fansub',
             label: 'FANSUB',
-            href: '/fansub',
+            href: 'https://fansub.prizefordice.com',
             isVisible: true,
           });
         }
@@ -1566,36 +1562,9 @@ function migrateLegacyCmsState(state: Record<string, unknown>): Record<string, u
             filteredLinks.push(docEntry);
           }
         }
-        const cleanedLinks = filteredLinks.filter(
-          (lnk) =>
-            lnk.id !== 'mm-all-universe' &&
-            lnk.href !== '/universe' &&
-            lnk.id !== 'mm-all-memory-chain' &&
-            lnk.href !== '/memory-chain'
-        );
-        const hasLittleGalaxy = cleanedLinks.some(
-          (lnk) => lnk.id === 'mm-all-little-galaxy' || lnk.href === '/little-galaxy'
-        );
-        if (!hasLittleGalaxy) {
-          const galEntry = {
-            id: 'mm-all-little-galaxy',
-            label: 'A Little Galaxy for DICE',
-            href: '/little-galaxy',
-            isVisible: true,
-          };
-          const worksIdx = cleanedLinks.findIndex(
-            (lnk) => lnk.id === 'mm-all-works' || lnk.href === '/works'
-          );
-          if (worksIdx >= 0) {
-            cleanedLinks.splice(worksIdx + 1, 0, galEntry);
-          } else {
-            cleanedLinks.unshift(galEntry);
-          }
-        }
-        filteredLinks.splice(0, filteredLinks.length, ...cleanedLinks);
       }
       return {
-        ...col,
+        ...nextCol,
         links: filteredLinks,
       };
     });
@@ -2303,20 +2272,14 @@ async function startServer() {
     next();
   });
   app.use((req: Request, res: Response, next: NextFunction) => {
+    const cleanReqPath = (req.path || '/').replace(/\/+$/, '') || '/';
     if (
-      (process.env.MAINTENANCE_MODE || '').trim().toLowerCase() === 'true' &&
-      req.path !== '/api/health'
+      cleanReqPath === '/fansub' ||
+      cleanReqPath.startsWith('/fansub/') ||
+      cleanReqPath === '/extension/fansub' ||
+      cleanReqPath.startsWith('/extension/fansub/')
     ) {
-      safeSetHeader(res, 'Cache-Control', 'no-store, no-cache, must-revalidate');
-      safeSetHeader(res, 'Retry-After', '300');
-      if (req.path.startsWith('/api/')) {
-        res.status(503).json({
-          error: 'MAINTENANCE_MODE',
-          message: 'เว็บไซต์อยู่ระหว่างปรับปรุงชั่วคราว',
-        });
-        return;
-      }
-      res.status(503).send('เว็บไซต์อยู่ระหว่างปรับปรุงชั่วคราว');
+      res.redirect(302, 'https://fansub.prizefordice.com');
       return;
     }
     next();
@@ -6991,18 +6954,6 @@ async function startServer() {
             label: 'Cloud Firestore & Storage',
             cloudSynced: fbCfg.configured,
           },
-          littleGalaxy: FEATURE_FLAGS.littleGalaxyEnabled
-            ? {
-                status: 'operational',
-                label: 'Little Galaxy',
-                starCount: metrics.totalGalaxyStars,
-              }
-            : {
-                status: 'degraded',
-                label: 'Little Galaxy (Paused)',
-                starCount: 0,
-                disabled: true,
-              },
         },
         services: {
           webApi: { status: 'operational', label: 'Web API & SSR' },
@@ -7021,18 +6972,6 @@ async function startServer() {
             label: 'Cloud Firestore Sync',
             configured: fbCfg.configured,
           },
-          littleGalaxy: FEATURE_FLAGS.littleGalaxyEnabled
-            ? {
-                status: 'operational',
-                label: 'A Little Galaxy 3D',
-                starCount: metrics.totalGalaxyStars,
-              }
-            : {
-                status: 'degraded',
-                label: 'A Little Galaxy 3D (Paused)',
-                starCount: 0,
-                disabled: true,
-              },
           searchAndSeo: {
             status: 'operational',
             label: 'Search, Sitemap & SEO',

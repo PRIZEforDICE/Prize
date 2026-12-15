@@ -5762,7 +5762,6 @@ export function AdminSpotlightsManager() {
                   <option value="/dice/members">/dice/members</option>
                   <option value="/dice/about">/dice/about</option>
                   <option value="/dice/information">/dice/information</option>
-                  <option value="/gallery">/gallery</option>
                   <option value="/roadmap">/roadmap</option>
                   <option value="/extension">/extension</option>
                   <option value="/about">/about</option>
@@ -6473,14 +6472,12 @@ export function AdminSiteSettingsManager() {
  * ========================================================================== */
 const EDITABLE_PAGE_OPTIONS: { key: EditablePageKey; label: string; route: string }[] = [
   { key: 'today-update', label: 'Today Update (หน้าหลัก)', route: '/' },
-  { key: 'little-galaxy', label: 'A Little Galaxy for DICE (หน้าหลัก)', route: '/' },
   { key: 'dice-roll', label: 'Interactive Dice Stage (หน้าหลัก)', route: '/' },
   { key: 'schedule', label: 'ตารางงาน (#DICESCHEDULE)', route: '/schedule' },
   { key: 'news', label: 'ข่าวสารและประกาศ (News)', route: '/news' },
   { key: 'works', label: 'ผลงานเพลง & อัลบั้ม (Works)', route: '/works' },
   { key: 'dice', label: 'ข้อมูลวง DICE (/dice)', route: '/dice' },
   { key: 'information', label: 'ข้อมูลศิลปิน (Artist Profile)', route: '/information' },
-  { key: 'gallery', label: 'คลังสื่อ (Gallery)', route: '/gallery' },
   { key: 'extension', label: 'เครื่องมือติดตาม (Extension)', route: '/extension' },
   { key: 'about', label: 'เกี่ยวกับเว็บไซต์ (About)', route: '/about' },
   { key: 'contact', label: 'ติดต่อเรา (Contact)', route: '/contact' },

@@ -21,7 +21,6 @@ import {
   WorkItem,
 } from '../types/cms';
 import { navMenuItems as defaultNavMenuItems } from './navigation';
-import { FANSUB_MAINTENANCE_ENABLED } from './fansubDefaults';
 import { siteSettings as defaultSiteSettings } from './siteSettings';
 
 const DEFAULT_NAV_LABELS_TH = new Map(defaultNavMenuItems.map((m) => [m.id, m.label]));
@@ -38,8 +37,6 @@ const NAV_LABELS_EN: Record<string, string> = {
   'nav-works': 'Works',
   'nav-dice': 'DICE',
   'nav-extension': 'Extension',
-  'nav-gallery': 'Gallery',
-  'nav-little-galaxy': 'Little Galaxy',
   'nav-contact': 'Contact',
 };
 
@@ -61,13 +58,11 @@ const MEGA_COLUMN_EN: Record<string, { heading: string; links: Record<string, st
       'mm-d-members': 'Members',
       'mm-d-about': 'About DICE',
       'mm-d-info': 'Information',
-      'mm-d-gallery': 'Gallery',
     },
   },
   'col-prize': {
     heading: 'PRIZE Space',
     links: {
-      'mm-p-galaxy': 'Little Galaxy',
       'mm-p-guide': "P'PRIZE Guide",
       'mm-p-fanbase': 'Fanbase Info',
       'mm-p-fansub': 'FANSUB',
@@ -934,14 +929,8 @@ export function localizeExtensionCards<
   if (lang === 'th') return cards;
   return cards.map((c) => ({
     ...c,
-    description:
-      c.slug === 'fansub' && FANSUB_MAINTENANCE_ENABLED
-        ? 'FANSUB is currently under maintenance and temporarily restricted to administrators.'
-        : EXT_CARDS_EN[c.slug] ?? c.description,
-    badge:
-      c.slug === 'fansub' && FANSUB_MAINTENANCE_ENABLED
-        ? 'Maintenance (Admin Only)'
-        : 'Live',
+    description: EXT_CARDS_EN[c.slug] ?? c.description,
+    badge: 'Live',
   }));
 }
 

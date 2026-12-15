@@ -1,6 +1,3 @@
-import { FANSUB_MAINTENANCE_ENABLED } from '../data/fansubDefaults';
-import { FEATURE_FLAGS } from '../config/features';
-
 export interface RouteSeoMeta {
   title: string;
   description: string;
@@ -26,7 +23,7 @@ export const HOME_DEFAULT_TITLE =
   'PRIZE FOR DICE | ข่าวสาร ตารางงาน และผลงานวง DICE (SONRAY MUSIC)';
 
 export const HOME_DEFAULT_DESCRIPTION =
-  'เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมข่าว DICE ตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และคลังภาพวงไดซ์ (SONRAY MUSIC)';
+  'เว็บไซต์แฟนคลับ PRIZE FOR DICE รวบรวมข่าว DICE ตารางงาน DICE (#DICESCHEDULE) ประวัติสมาชิกทั้ง 10 คน ผลงานเพลง และข้อมูลวงไดซ์ (SONRAY MUSIC)';
 
 export const PRIMARY_SITELINK_ITEMS: PrimarySitelinkItem[] = [
   {
@@ -53,32 +50,12 @@ export const PRIMARY_SITELINK_ITEMS: PrimarySitelinkItem[] = [
     schemaName: 'Works & Discography | ผลงานเพลง DICE',
     description: 'รวมผลงานเพลง อัลบั้ม POSSIBILITIES และซิงเกิลยูนิต DICEBLUE / DICERED',
   },
-  ...(FEATURE_FLAGS.galleryEnabled
-    ? [
-        {
-          path: '/gallery',
-          navLabel: 'Gallery | คลังภาพ DICE',
-          schemaName: 'Gallery | คลังภาพและวิดีโอ DICE',
-          description: 'คลังภาพถ่ายและวิดีโอโมเมนต์สเตจของวง DICE โดยแฟนคลับ PRIZE',
-        },
-      ]
-    : []),
   {
     path: '/prize-guide',
     navLabel: "P'PRIZE Guide | คู่มือแฟนคลับ",
     schemaName: "P'PRIZE Guide | คู่มือแฟนคลับ DICE",
     description: 'คู่มือเริ่มต้นติดตามวง DICE สำหรับแฟนคลับใหม่และช่องทาง Official',
   },
-  ...(FEATURE_FLAGS.littleGalaxyEnabled
-    ? [
-        {
-          path: '/little-galaxy',
-          navLabel: 'Little Galaxy | กาแล็กซีแห่งความทรงจำ',
-          schemaName: 'A Little Galaxy for DICE — PRIZE FOR DICE',
-          description: 'กาแล็กซีเล็ก ๆ ที่แฟนคลับสามารถฝากข้อความและกำลังใจถึงน้องไดซ์ทั้ง 10 คน',
-        },
-      ]
-    : []),
   {
     path: '/about',
     navLabel: 'About Website | เกี่ยวกับเว็บ',
@@ -438,27 +415,17 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
       };
     case '/gallery':
     case '/dice/gallery':
-      return {
-        title: 'Gallery คลังภาพและวิดีโอวง DICE & PRIZE — PRIZE FOR DICE',
-        description:
-          'ชมภาพถ่ายและวิดีโอสเตจของวง DICE จากแฟนคลับ PRIZE แบ่งปันโมเมนต์ความทรงจำของสมาชิกทั้ง 10 คนในงานอีเวนต์และคอนเสิร์ต',
-        h1: 'คลังภาพและวิดีโอวง DICE (PRIZE Gallery)',
-        lead: 'พื้นที่รวบรวมภาพถ่าย วิดีโอโมเมนต์สเตจ และความทรงจำร่วมกันของชาว PRIZE และวง DICE',
-        pageType: 'ImageGallery',
-        canonicalPath: '/gallery',
-        breadcrumbLabel: 'Gallery',
-      };
     case '/gallery/upload':
       return {
-        title: 'อัปโหลดภาพและวิดีโอเข้าคลัง Gallery DICE — PRIZE FOR DICE',
+        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
         description:
-          'ร่วมแบ่งปันภาพถ่ายและคลิปโมเมนต์น่ารักของวง DICE เข้าสู่คลังแกลเลอรี่ชุมชนแฟนคลับ PRIZE FOR DICE',
-        h1: 'แบ่งปันภาพถ่ายและวิดีโอเข้าคลังแกลเลอรี่ DICE',
-        lead: 'อัปโหลดภาพถ่ายหรืองานสเตจของวง DICE พร้อมระบุเครดิตผู้ถ่ายเพื่อแบ่งปันให้ชาว PRIZE',
+          'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
+        h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',
+        lead: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - / Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
         pageType: 'WebPage',
-        canonicalPath: '/gallery/upload',
-        breadcrumbLabel: 'Upload Gallery',
-        parentPath: '/gallery',
+        canonicalPath: pathname,
+        breadcrumbLabel: 'Service Notice',
+        noIndex: true,
       };
     case '/prize-guide':
       return {
@@ -557,58 +524,19 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         breadcrumbLabel: 'Letter to SONRAY',
       };
     case '/little-galaxy':
+    case '/memory-chain':
       return {
-        title: 'A Little Galaxy for DICE | กาแล็กซีฝากข้อความถึงวง DICE — PRIZE FOR DICE',
+        title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
         description:
-          'กาแล็กซี 3 มิติสำหรับแฟนคลับ PRIZE ร่วมฝากดวงดาว ข้อความ และกำลังใจถึงสมาชิกวง DICE ทั้ง 10 คน (ในจักรวาลที่กว้างใหญ่ ดีใจที่ได้มาเจอกัน)',
-        h1: 'A Little Galaxy for DICE — กาแล็กซีแห่งความทรงจำ',
-        lead: 'กาแล็กซีเล็ก ๆ ที่เต็มไปด้วยดวงดาว ลูกเต๋า และข้อความดี ๆ ที่ชาว PRIZE อยากส่งถึงน้องไดซ์ทั้ง 10 คน',
-        pageType: 'CollectionPage',
-        canonicalPath: '/little-galaxy',
-        breadcrumbLabel: 'A Little Galaxy for DICE',
-      };
-    case '/extension/fansub':
-    case '/fansub':
-      return {
-        title: FANSUB_MAINTENANCE_ENABLED
-          ? 'FANSUB (ปิดปรับปรุงชั่วคราว) — PRIZE FOR DICE'
-          : 'FANSUB — SUBTITLES BY PRIZE FOR DICE',
-        description: FANSUB_MAINTENANCE_ENABLED
-          ? 'หน้า FANSUB อยู่ระหว่างปิดปรับปรุงชั่วคราว (เปิดให้เฉพาะผู้ดูแลระบบเข้าชมเท่านั้น)'
-          : 'Enjoy PRIZE FOR DICE contents with Thai and English subtitles (THAI SUB / ENG SUB). Curated DICE fan-subtitled video library.',
-        h1: FANSUB_MAINTENANCE_ENABLED
-          ? 'FANSUB ปิดปรับปรุงชั่วคราว — PRIZE FOR DICE'
-          : 'FANSUB — PRIZE FOR DICE',
-        lead: FANSUB_MAINTENANCE_ENABLED
-          ? 'หน้า FANSUB ปิดปรับปรุงชั่วคราว เปิดให้เฉพาะแอดมินเข้าชมได้เท่านั้น'
-          : 'Enjoy PRIZE FOR DICE contents with subtitles (THAI SUB / ENG SUB).',
-        pageType: 'CollectionPage',
-        canonicalPath: '/fansub',
-        breadcrumbLabel: 'FANSUB',
-        noIndex: FANSUB_MAINTENANCE_ENABLED,
+          'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
+        h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',
+        lead: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - / Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
+        pageType: 'WebPage',
+        canonicalPath: pathname,
+        breadcrumbLabel: 'Service Notice',
+        noIndex: true,
       };
     default:
-      if (pathname.startsWith('/extension/fansub/') || pathname.startsWith('/fansub/')) {
-        return {
-          title: FANSUB_MAINTENANCE_ENABLED
-            ? 'FANSUB (ปิดปรับปรุงชั่วคราว) — PRIZE FOR DICE'
-            : 'FANSUB Video Player — PRIZE FOR DICE',
-          description: FANSUB_MAINTENANCE_ENABLED
-            ? 'หน้า FANSUB อยู่ระหว่างปิดปรับปรุงชั่วคราว (เปิดให้เฉพาะผู้ดูแลระบบเข้าชมเท่านั้น)'
-            : 'Watch DICE fan-subtitled video with Thai and English subtitles on PRIZE FOR DICE.',
-          h1: FANSUB_MAINTENANCE_ENABLED
-            ? 'FANSUB ปิดปรับปรุงชั่วคราว — PRIZE FOR DICE'
-            : 'FANSUB Video Player — PRIZE FOR DICE',
-          lead: FANSUB_MAINTENANCE_ENABLED
-            ? 'หน้า FANSUB ปิดปรับปรุงชั่วคราว เปิดให้เฉพาะแอดมินเข้าชมได้เท่านั้น'
-            : 'Enjoy PRIZE FOR DICE contents with Thai and English subtitles.',
-          pageType: 'WebPage',
-          canonicalPath: pathname,
-          breadcrumbLabel: 'Watch Video',
-          parentPath: '/fansub',
-          noIndex: FANSUB_MAINTENANCE_ENABLED,
-        };
-      }
       if (pathname.startsWith('/extension/dice-chart/')) {
         return {
           title: 'DICE CHART | DICE Music Ranking & Streaming Tracker — PRIZE FOR DICE',
@@ -622,16 +550,21 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
           parentPath: '/extension/dice-chart',
         };
       }
-      if (pathname.startsWith('/gallery/uploader/')) {
+      if (
+        pathname.startsWith('/gallery/') ||
+        pathname.startsWith('/little-galaxy/') ||
+        pathname.startsWith('/memory-chain/')
+      ) {
         return {
-          title: 'Contributor Gallery | แกลเลอรี่ภาพถ่ายวง DICE — PRIZE FOR DICE',
-          description: 'รวมภาพถ่ายและวิดีโอวง DICE จากผู้ร่วมแบ่งปันบน PRIZE FOR DICE Gallery',
-          h1: 'ผลงานภาพถ่ายและวิดีโอในคลังแกลเลอรี่ DICE',
-          lead: 'รวมภาพถ่ายและวิดีโอวง DICE ที่แบ่งปันโดยสมาชิกชาว PRIZE',
-          pageType: 'ImageGallery',
+          title: 'ปิดให้บริการชั่วคราว (Temporarily Suspended) — PRIZE FOR DICE',
+          description:
+            'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - | Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
+          h1: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว',
+          lead: 'เนื่องจากเกิดข้อผิดพลาดบางอย่าง จึงทำให้ต้องปิดให้บริการชั่วคราว - จากทีมงาน PRIZE FOR DICE - / Due to an unexpected error, this service has been temporarily suspended. - PRIZE FOR DICE Team -',
+          pageType: 'WebPage',
           canonicalPath: pathname,
-          breadcrumbLabel: 'Contributor',
-          parentPath: '/gallery',
+          breadcrumbLabel: 'Service Notice',
+          noIndex: true,
         };
       }
       return {

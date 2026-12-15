@@ -50,8 +50,8 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
     eyebrow: 'PRIZE FOR DICE · HELP CENTER',
     heading: isEn ? "Nong Web-PRIZE's Help Center" : 'มีข้อสงสัยตรงไหน น้องเว็บไพรซ์ช่วยดูให้ค้าบ',
     subtitle: isEn
-      ? "Whether it's signing in, installing our app on your phone, sharing moments in Gallery, reading #DICESCHEDULE, or reaching our team — find easy step-by-step answers here!"
-      : 'สวัสดีพี่ไพรซ์ทุกคนค้าบ! ไม่ว่าจะเป็นการเข้าสู่ระบบ เชื่อมบัญชี X/Google ติดตั้งแอปลงมือถือ แชร์รูปใน Gallery อ่านปฏิทินตารางงาน หรือติดต่อทีมงาน น้องเว็บไพรซ์รวมวิธีใช้งานไว้ให้ครบเลยค้าบ',
+      ? "Whether it's signing in, installing our app on your phone, reading #DICESCHEDULE, or reaching our team — find easy step-by-step answers here!"
+      : 'สวัสดีพี่ไพรซ์ทุกคนค้าบ! ไม่ว่าจะเป็นการเข้าสู่ระบบ เชื่อมบัญชี X/Google ติดตั้งแอปลงมือถือ อ่านปฏิทินตารางงาน หรือติดต่อทีมงาน น้องเว็บไพรซ์รวมวิธีใช้งานไว้ให้ครบเลยค้าบ',
   });
   if (pageContent.isHidden) return null;
 
@@ -82,16 +82,6 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
         : 'สมัครหรือเข้าสู่ระบบด้วยอีเมล, Google หรือ X เชื่อมสองบัญชีเข้าด้วยกัน และจัดการข้อมูลส่วนตัวในแดชบอร์ดของฉัน',
       cta: isEn ? 'Open Account / Sign In' : 'ไปหน้าบัญชีสมาชิก',
       action: () => onNavigate('/dashboard'),
-    },
-    {
-      id: 'guide-gallery',
-      icon: ImageIcon,
-      title: isEn ? 'Gallery & Fan Sharing Rules' : 'คลังสื่อ Gallery & กติกาการลงภาพ',
-      desc: isEn
-        ? 'Upload photos or short clips with proper credits, save high-res media, and keep community uploads respectful.'
-        : 'แชร์รูปภาพและคลิป (PNG, JPG, WEBP, MP4, WEBM) พร้อมระบุเครดิตที่ชัดเจน ผ่านระบบคัดกรองความปลอดภัยอัตโนมัติ',
-      cta: isEn ? 'Open Gallery' : 'เปิดคลังสื่อ Gallery',
-      action: () => onNavigate('/gallery'),
     },
     {
       id: 'guide-schedule-ext',

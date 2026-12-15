@@ -1248,15 +1248,6 @@
       "href": "/dice/information",
       "coverImage": "/uploads/1796223447630-dice-429ed5e8.png",
       "images": []
-    },
-    {
-      "slug": "gallery",
-      "label": "Gallery",
-      "englishLabel": "PRIZE & DICE Archive",
-      "description": "คลังภาพสเตจ เบื้องหลัง อีดิทอเรียล และพื้นที่แบ่งปันภาพศิลปินสำหรับชาว PRIZE ทุกคน",
-      "href": "/gallery",
-      "coverImage": "/uploads/1796223459711-prizegallerywt-ca197397.png",
-      "images": []
     }
   ],
   "fanGalleryItems": [],
@@ -1907,17 +1898,6 @@
         "image": "",
         "accentTheme": "rose",
         "isVisible": true
-      },
-      {
-        "id": "pg-gallery",
-        "title": "4. มาแบ่งปันความน่ารักของน้องๆไดซ์กันดีกว่าพี่ไพรซ์ อัพโหลดรูปภาพในแกลเลอรี่เลย!!",
-        "titleEn": "4. Share DICE's cute moments, P'PRIZE! Upload photos to the Gallery!!",
-        "cta": "ไปหน้า GALLERY",
-        "ctaEn": "Open Gallery",
-        "href": "/gallery",
-        "image": "/uploads/1796223583219-prizegallerywt-d5319521.png",
-        "accentTheme": "violet",
-        "isVisible": true
       }
     ],
     "showDocumentary": true,
@@ -1993,14 +1973,6 @@
       "label": "Extension",
       "href": "/extension",
       "order": 7,
-      "isVisible": true,
-      "hasMegaMenu": false
-    },
-    {
-      "id": "nav-gallery",
-      "label": "Gallery",
-      "href": "/gallery",
-      "order": 8,
       "isVisible": true,
       "hasMegaMenu": false
     }

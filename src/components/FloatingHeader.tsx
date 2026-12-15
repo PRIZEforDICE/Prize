@@ -8,12 +8,10 @@ import {
   CheckCheck,
   ChevronDown,
   Compass,
-  Dices,
   Disc3,
   Globe,
   HelpCircle,
   Home,
-  Image as ImageIcon,
   Info,
   LayoutDashboard,
   LogIn,
@@ -27,7 +25,6 @@ import {
   Settings,
   Sparkles,
   Sun,
-  Upload,
   UserCheck,
   Users,
   X,
@@ -48,7 +45,6 @@ import {
 } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import { buildNotificationFeed } from '../utils/notifications';
-import { prefetchGalaxyMessages } from '../services/galaxyApi';
 import { PWAInstallButton } from './PWAInstallControls';
 import { useBodyScrollLock } from './ModalPortal';
 import { PrizeVerifiedBadge } from './PrizeVerifiedBadge';
@@ -115,9 +111,7 @@ function writeStoredNotifIds(ids: string[]) {
 
 function prefetchRouteChunk(href: string) {
   const pathOnly = (href || '').split('?')[0].replace(/\/+$/, '') || '/';
-  if (pathOnly === '/gallery' || pathOnly === '/dice/gallery') {
-    void import('./GallerySection');
-  } else if (pathOnly === '/schedule') {
+  if (pathOnly === '/schedule') {
     void import('./ScheduleSection');
   } else if (pathOnly === '/news') {
     void import('./NewsSection');
@@ -129,18 +123,8 @@ function prefetchRouteChunk(href: string) {
     void import('./PrizeGuidePage');
   } else if (pathOnly === '/fanbase' || pathOnly === '/fanbases') {
     void import('./FanbasePage');
-  } else if (pathOnly === '/little-galaxy' || pathOnly === '/memory-chain') {
-    void import('./galaxy/LittleGalaxyPage');
-    void prefetchGalaxyMessages(150);
   } else if (pathOnly === '/extension') {
     void import('./extensions/ExtensionHubPage');
-  } else if (
-    pathOnly === '/extension/fansub' ||
-    pathOnly.startsWith('/extension/fansub/') ||
-    pathOnly === '/fansub' ||
-    pathOnly.startsWith('/fansub/')
-  ) {
-    void import('./fansub/FansubPage');
   } else if (pathOnly === '/search') {
     void import('./SearchPage');
   } else if (pathOnly === '/status') {
@@ -679,18 +663,6 @@ export function FloatingHeader({
                           <LayoutDashboard className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
                           <span>{isEn ? 'My Dashboard' : 'แดชบอร์ดของฉัน'}</span>
                         </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setIsProfileMenuOpen(false);
-                            handleLinkClick('/gallery/upload');
-                          }}
-                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#EFEAFF]/80 dark:hover:bg-[#2A214B]/75 hover:text-[#4930A8] dark:hover:text-[#D5C9FF] transition-colors cursor-pointer"
-                        >
-                          <Upload className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                          <span>{isEn ? 'Share Media' : 'แบ่งปันรูป / วิดีโอ'}</span>
-                        </button>
                       </>
                     ) : (
                       <button
@@ -745,19 +717,6 @@ export function FloatingHeader({
                               ? 'Light'
                               : 'สว่าง'}
                       </span>
-                    </button>
-
-                    {/* A Little Galaxy for DICE Quick Link inside Profile Dropdown */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsProfileMenuOpen(false);
-                        handleLinkClick('/little-galaxy');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-full text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8] hover:bg-[#EFEAFF]/80 dark:hover:bg-[#2A214B]/75 hover:text-[#4930A8] dark:hover:text-[#D5C9FF] transition-colors cursor-pointer"
-                    >
-                      <Dices className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF]" />
-                      <span>Little Galaxy</span>
                     </button>
 
                     {/* Contact Page Link inside Profile Dropdown */}
@@ -1182,8 +1141,6 @@ export function FloatingHeader({
                       if (item.href.startsWith('/works')) return <Disc3 className="w-4 h-4 shrink-0" />;
                       if (item.href.startsWith('/dice')) return <Sparkles className="w-4 h-4 shrink-0" />;
                       if (item.href === '/extension') return <Puzzle className="w-4 h-4 shrink-0" />;
-                      if (item.href === '/gallery') return <ImageIcon className="w-4 h-4 shrink-0" />;
-                      if (item.href === '/little-galaxy') return <Dices className="w-4 h-4 shrink-0" />;
                       return <Compass className="w-4 h-4 shrink-0" />;
                     };
 
@@ -1240,7 +1197,6 @@ export function FloatingHeader({
                       if (col.href.startsWith('/dice')) return <Users className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
                       if (col.href.startsWith('/works')) return <Disc3 className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
                       if (col.href.startsWith('/extension')) return <Puzzle className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
-                      if (col.href.startsWith('/little-galaxy')) return <Dices className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
                       return <Compass className="w-4 h-4 text-[#6D4AFF] shrink-0" />;
                     };
 
@@ -1396,24 +1352,14 @@ export function FloatingHeader({
               {/* Section 3: Account & Preferences Card */}
               <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2.5">
                 {memberUser ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleLinkClick('/dashboard')}
-                      className="min-h-[44px] px-3 rounded-2xl bg-[#EFEAFF] dark:bg-[#241C42] text-[#4930A8] dark:text-[#DFD5FF] border border-[#DFD6FF] dark:border-[#392E63] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <UserCheck className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{isEn ? 'Dashboard' : 'แดชบอร์ด'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleLinkClick('/gallery/upload')}
-                      className="min-h-[44px] px-3 rounded-2xl bg-[#6D4AFF] hover:bg-[#5B3DF5] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <Upload className="w-4 h-4 shrink-0" />
-                      <span className="truncate">{isEn ? 'Share Media' : 'แบ่งปันสื่อ'}</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleLinkClick('/dashboard')}
+                    className="w-full min-h-[44px] px-3 rounded-2xl bg-[#EFEAFF] dark:bg-[#241C42] text-[#4930A8] dark:text-[#DFD5FF] border border-[#DFD6FF] dark:border-[#392E63] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <UserCheck className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{isEn ? 'My Dashboard' : 'แดชบอร์ดของฉัน'}</span>
+                  </button>
                 ) : (
                   <button
                     type="button"
