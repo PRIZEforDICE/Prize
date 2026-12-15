@@ -1,0 +1,341 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII public/member profile record for PRIZE FOR DICE users.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Member display name."
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional avatar image URL."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Member", "Admin", "Super Admin"],
+          "description": "Access control role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII account metadata stored under users/{userId}/private/account.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "User email address (PII)."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google", "email", "x"],
+          "description": "Primary authentication provider."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "provider", "createdAt", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Admin email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Admin", "Super Admin"],
+          "description": "Admin privilege tier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt", "updatedAt"]
+    },
+    "GameSave": {
+      "title": "GameSave",
+      "description": "DICE Game World cloud save summary and progress per authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Linked guest save identifier."
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Player nickname in DICE World."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Player level."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Player experience points."
+        },
+        "dicePoints": {
+          "type": "integer",
+          "description": "Player DICE points currency."
+        },
+        "cardsOwnedCount": {
+          "type": "integer",
+          "description": "Number of owned photocards."
+        },
+        "achievementsUnlocked": {
+          "type": "integer",
+          "description": "Count of unlocked achievements."
+        },
+        "treasuresFound": {
+          "type": "integer",
+          "description": "Count of collected adventure treasures."
+        },
+        "cafeOrdersServed": {
+          "type": "integer",
+          "description": "Count of served cafe orders."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "guestId",
+        "nickname",
+        "level",
+        "xp",
+        "dicePoints",
+        "cardsOwnedCount",
+        "achievementsUnlocked",
+        "treasuresFound",
+        "cafeOrdersServed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalaxyStar": {
+      "title": "GalaxyStar",
+      "description": "Little Galaxy message star submitted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Author Firebase Auth UID."
+        },
+        "starId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Corresponding star identifier."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Displayed sender name."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 320,
+          "description": "Message to DICE."
+        },
+        "diceFace": {
+          "type": "integer",
+          "description": "Dice face number 1..6."
+        },
+        "colorTone": {
+          "type": "string",
+          "enum": ["lavender", "violet", "starlight", "amethyst"],
+          "description": "Star color tone."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["visible", "hidden"],
+          "description": "Moderation visibility status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "starId",
+        "senderName",
+        "message",
+        "diceFace",
+        "colorTone",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CmsBackupSnapshot": {
+      "title": "CmsBackupSnapshot",
+      "description": "Admin-managed CMS and extension metadata backup snapshot in Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin Firebase Auth UID."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["cms", "galaxy", "dice-chart", "mv-counter"],
+          "description": "Snapshot category."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Snapshot title."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Human-readable snapshot summary."
+        },
+        "itemCount": {
+          "type": "integer",
+          "description": "Total items included in snapshot."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Admin email or identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "title",
+        "summary",
+        "itemCount",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Non-PII user profiles keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/private/{infoId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII account document (email, provider) restricted to owner and admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Admin allowlist records keyed by Firebase Auth UID."
+    },
+    "/game_saves/{userId}": {
+      "schema": { "$ref": "#/entities/GameSave" },
+      "description": "Player cloud saves for DICE Game World keyed by Firebase Auth UID."
+    },
+    "/galaxy_stars/{starId}": {
+      "schema": { "$ref": "#/entities/GalaxyStar" },
+      "description": "Little Galaxy message stars synced for authenticated users."
+    },
+    "/cms_backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CmsBackupSnapshot" },
+      "description": "Admin CMS and extension backup metadata snapshots."
+    }
+  }
+}

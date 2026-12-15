@@ -1,0 +1,321 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'gbang618@gmail.com'
+      );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // -------------------------------------------------------------------------
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'avatarUrl', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 500))
+        && data.role in ['Member', 'Admin', 'Super Admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'provider', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'provider', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.provider in ['google', 'email', 'x']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminEntry(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'role', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 160
+        && data.role in ['Admin', 'Super Admin']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'guestId', 'nickname', 'level', 'xp', 'dicePoints',
+          'cardsOwnedCount', 'achievementsUnlocked', 'treasuresFound',
+          'cafeOrdersServed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'guestId', 'nickname', 'level', 'xp', 'dicePoints',
+          'cardsOwnedCount', 'achievementsUnlocked', 'treasuresFound',
+          'cafeOrdersServed', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.guestId is string
+        && data.guestId.size() >= 1
+        && data.guestId.size() <= 80
+        && data.guestId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.nickname is string
+        && data.nickname.size() >= 1
+        && data.nickname.size() <= 40
+        && data.level is int && data.level >= 1 && data.level <= 999
+        && data.xp is int && data.xp >= 0
+        && data.dicePoints is int && data.dicePoints >= 0
+        && data.cardsOwnedCount is int && data.cardsOwnedCount >= 0
+        && data.achievementsUnlocked is int && data.achievementsUnlocked >= 0
+        && data.treasuresFound is int && data.treasuresFound >= 0
+        && data.cafeOrdersServed is int && data.cafeOrdersServed >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalaxyStar(data) {
+      return data.keys().hasAll([
+          'ownerId', 'starId', 'senderName', 'message',
+          'diceFace', 'colorTone', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'starId', 'senderName', 'message',
+          'diceFace', 'colorTone', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.starId)
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 48
+        && data.message is string
+        && data.message.size() >= 3
+        && data.message.size() <= 320
+        && data.diceFace is int && data.diceFace >= 1 && data.diceFace <= 6
+        && data.colorTone in ['lavender', 'violet', 'starlight', 'amethyst']
+        && data.status in ['visible', 'hidden']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCmsBackupSnapshot(data) {
+      return data.keys().hasAll([
+          'ownerId', 'kind', 'title', 'summary', 'itemCount', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'kind', 'title', 'summary', 'itemCount', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.kind in ['cms', 'galaxy', 'dice-chart', 'mv-counter']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.summary is string && data.summary.size() <= 500
+        && data.itemCount is int && data.itemCount >= 0
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // Non-PII User Profiles + Isolated Private PII Subcollection
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'Member'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarUrl', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{infoId} {
+        allow get: if isValidId(userId) && isValidId(infoId) && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(infoId)
+          && infoId == 'account'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(infoId)
+          && infoId == 'account'
+          && isValidUserPrivateInfo(incoming())
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              isOwner(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'provider', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(infoId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Trusted Admin Allowlist
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminEntry(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isAdmin()
+        && isValidAdminEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'updatedAt']);
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // DICE Game World Cloud Saves (Owner-scoped + Admin oversight)
+    match /game_saves/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidGameSave(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidGameSave(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'guestId', 'nickname', 'level', 'xp', 'dicePoints',
+              'cardsOwnedCount', 'achievementsUnlocked', 'treasuresFound',
+              'cafeOrdersServed', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Little Galaxy Authenticated Star Records
+    match /galaxy_stars/{starId} {
+      allow get: if isValidId(starId) && ((isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(starId)
+        && isValidGalaxyStar(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().starId == starId
+        && incoming().status == 'visible'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(starId)
+        && isValidGalaxyStar(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().starId == existing().starId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid
+            && existing().status != 'hidden'
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['senderName', 'message', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(starId) && ((isSignedIn() && existing().ownerId == request.auth.uid) || isAdmin());
+    }
+
+    // Admin CMS & Extension Backup Snapshots
+    match /cms_backups/{backupId} {
+      allow get: if isValidId(backupId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(backupId)
+        && isAdmin()
+        && isValidCmsBackupSnapshot(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(backupId)
+        && isAdmin()
+        && isValidCmsBackupSnapshot(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'kind', 'title', 'summary', 'itemCount', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(backupId) && isAdmin();
+    }
+  }
+}
