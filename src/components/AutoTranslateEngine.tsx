@@ -63,8 +63,8 @@ const PROTECTED_EXACT = new Set([
   'MS',
 ]);
 
-const CACHE_PREFIX = 'pfd_tr_v2_';
-const MAX_LOCAL_CACHE_ENTRIES = 1600;
+const CACHE_PREFIX = 'pfd_tr_v3_';
+const MAX_LOCAL_CACHE_ENTRIES = 2200;
 const GTX_LANG_CODE: Record<Exclude<Language, 'th'>, string> = {
   en: 'en',
   zh: 'zh-CN',
@@ -196,6 +196,43 @@ function isFieldExcluded(el: Element): boolean {
   return false;
 }
 
+function getSemanticContext(el: Element | null, fallbackRole?: string): string {
+  if (!el) return fallbackRole || 'ui';
+  let role = fallbackRole || 'text';
+  if (!fallbackRole) {
+    if (el.closest('nav')) role = 'nav';
+    else if (el.closest('header')) role = 'header';
+    else if (el.closest('footer')) role = 'footer';
+    else if (el.closest('button, [role="button"]')) role = 'button';
+    else if (el.closest('a')) role = 'link';
+    else if (el.closest('h1, h2, h3, h4')) role = 'heading';
+    else if (el.closest('th')) role = 'table_header';
+    else if (el.closest('td')) role = 'table_cell';
+    else if (el.closest('label')) role = 'form_label';
+    else if (el.closest('aside')) role = 'sidebar';
+  }
+
+  let section = 'page';
+  let curr: Element | null = el;
+  while (curr) {
+    const id = curr.id;
+    if (
+      id === 'schedule' ||
+      id === 'news' ||
+      id === 'works' ||
+      id === 'information' ||
+      id === 'today-update' ||
+      id === 'dice-roll' ||
+      id === 'footer'
+    ) {
+      section = id;
+      break;
+    }
+    curr = curr.parentElement;
+  }
+  return `${section}:${role}`;
+}
+
 async function fetchWithTimeout(
   url: string,
   timeoutMs: number,
@@ -226,21 +263,21 @@ async function fetchSingleBrowserGtx(
     if (resp.status === 429) return { rateLimited: true };
     if (!resp.ok) return {};
     const json = (await resp.json()) as unknown;
-      if (Array.isArray(json) && Array.isArray(json[0])) {
-        const translated = decodeHtmlEntities(
-          (json[0] as unknown[])
-            .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
-            .join('')
-        ).trim();
-        if (translated && !isPoisonedIdentity(text, translated, targetLang)) {
-          return { translated };
-        }
+    if (Array.isArray(json) && Array.isArray(json[0])) {
+      const translated = decodeHtmlEntities(
+        (json[0] as unknown[])
+          .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
+          .join('')
+      ).trim();
+      if (translated && !isPoisonedIdentity(text, translated, targetLang)) {
+        return { translated };
       }
-    } catch {
-      // Graceful skip
     }
-    return {};
+  } catch {
+    // Graceful skip
   }
+  return {};
+}
 
 async function fetchBrowserGtxFallback(
   texts: string[],
@@ -253,7 +290,6 @@ async function fetchBrowserGtxFallback(
   let rateLimited = false;
   const BATCH_MARKER = '[[777]]';
 
-  // Pack short strings into batches of up to 8 so visitor browser stays fast & well within rate limits
   const eligible = texts.filter((t) => Boolean(t) && t.length <= 600);
   const packs: string[][] = [];
   let currentPack: string[] = [];
@@ -323,7 +359,6 @@ async function fetchBrowserGtxFallback(
       // Fall through to per-item fallback for this pack
     }
 
-    // Individual fallback for items if batched delimiter split did not align 1:1
     for (const item of pack) {
       if (rateLimited) break;
       const single = await fetchSingleBrowserGtx(item, tl, targetLang);
@@ -346,6 +381,8 @@ export function AutoTranslateEngine() {
   const lastTranslatedRef = useRef(new WeakMap<Text, string>());
   const placeholderOrigRef = useRef(new WeakMap<HTMLInputElement | HTMLTextAreaElement, string>());
   const placeholderLastRef = useRef(new WeakMap<HTMLInputElement | HTMLTextAreaElement, string>());
+  const titleOrigRef = useRef(new WeakMap<Element, string>());
+  const titleLastRef = useRef(new WeakMap<Element, string>());
   const memCacheRef = useRef<Map<Language, Record<string, string>>>(new Map());
   const settledNoChangeRef = useRef<Set<string>>(new Set());
   const inFlightRef = useRef<Set<string>>(new Set());
@@ -384,12 +421,25 @@ export function AutoTranslateEngine() {
             placeholderLastRef.current.delete(field);
           }
         });
+
+        const titledEls = document.querySelectorAll('[title]');
+        titledEls.forEach((el) => {
+          const origTitle = titleOrigRef.current.get(el);
+          const lastTitle = titleLastRef.current.get(el);
+          if (
+            origTitle !== undefined &&
+            lastTitle !== undefined &&
+            el.getAttribute('title') === lastTitle
+          ) {
+            el.setAttribute('title', origTitle);
+            titleLastRef.current.delete(el);
+          }
+        });
       } finally {
         isMutatingDomRef.current = false;
       }
     };
 
-    // Always restore DOM back to original source text whenever switching languages
     restoreAllToOriginal();
 
     if (lang === 'th') {
@@ -402,7 +452,6 @@ export function AutoTranslateEngine() {
     }
 
     let debounceTimer: number | null = null;
-    let idleCallbackId: number | null = null;
     let isDisposed = false;
     let isProcessing = false;
     let pendingRescan = false;
@@ -422,6 +471,7 @@ export function AutoTranslateEngine() {
     const applyMapToNodes = (
       nodesToCheck: Array<{ node: Text; source: string; trimmed: string }>,
       fieldsToCheck: Array<{ field: HTMLInputElement | HTMLTextAreaElement; source: string; trimmed: string }>,
+      titlesToCheck: Array<{ el: Element; source: string; trimmed: string }>,
       lookupMap: Record<string, string>
     ) => {
       const customMap = getCustomMap();
@@ -454,6 +504,20 @@ export function AutoTranslateEngine() {
             placeholderLastRef.current.set(entry.field, cleanPh);
           }
         }
+
+        for (const entry of titlesToCheck) {
+          if (!entry.el.isConnected) continue;
+          const custom = lookupCustom(customMap, entry.trimmed);
+          const instant = lookupUiTranslation(entry.trimmed, lang);
+          const tr = custom || instant || lookupMap[entry.trimmed];
+          if (tr && (Boolean(custom) || !isPoisonedIdentity(entry.trimmed, tr, lang))) {
+            const cleanTitle = decodeHtmlEntities(tr);
+            if (entry.el.getAttribute('title') !== cleanTitle) {
+              entry.el.setAttribute('title', cleanTitle);
+            }
+            titleLastRef.current.set(entry.el, cleanTitle);
+          }
+        }
       } finally {
         isMutatingDomRef.current = false;
       }
@@ -477,6 +541,8 @@ export function AutoTranslateEngine() {
           source: string;
           trimmed: string;
         }> = [];
+        const titlesToCheck: Array<{ el: Element; source: string; trimmed: string }> = [];
+        const contextMap = new Map<string, string>();
 
         isMutatingDomRef.current = true;
         try {
@@ -504,6 +570,9 @@ export function AutoTranslateEngine() {
               const trimmed = sourceText.trim();
               if (!shouldSkipText(sourceText, lang)) {
                 nodesToCheck.push({ node, source: sourceText, trimmed });
+                if (!contextMap.has(trimmed)) {
+                  contextMap.set(trimmed, getSemanticContext(node.parentElement));
+                }
               } else if (prevTr !== undefined && node.nodeValue === prevTr) {
                 node.nodeValue = sourceText;
                 lastTranslatedRef.current.delete(node);
@@ -537,6 +606,38 @@ export function AutoTranslateEngine() {
             const trimmed = sourcePh.trim();
             if (!shouldSkipText(sourcePh, lang)) {
               fieldsToCheck.push({ field, source: sourcePh, trimmed });
+              if (!contextMap.has(trimmed)) {
+                contextMap.set(trimmed, getSemanticContext(field, 'form_placeholder'));
+              }
+            }
+          });
+
+          const titledEls = document.querySelectorAll('[title]');
+          titledEls.forEach((el) => {
+            if (isFieldExcluded(el)) return;
+            const currentTitle = el.getAttribute('title') || '';
+            const prevOrig = titleOrigRef.current.get(el);
+            const prevTr = titleLastRef.current.get(el);
+
+            let sourceTitle = currentTitle;
+            if (prevOrig !== undefined) {
+              if (currentTitle === prevTr || currentTitle === prevOrig) {
+                sourceTitle = prevOrig;
+              } else {
+                titleOrigRef.current.set(el, currentTitle);
+                titleLastRef.current.delete(el);
+                sourceTitle = currentTitle;
+              }
+            } else {
+              titleOrigRef.current.set(el, currentTitle);
+            }
+
+            const trimmed = sourceTitle.trim();
+            if (!shouldSkipText(sourceTitle, lang)) {
+              titlesToCheck.push({ el, source: sourceTitle, trimmed });
+              if (!contextMap.has(trimmed)) {
+                contextMap.set(trimmed, getSemanticContext(el, 'tooltip'));
+              }
             }
           });
         } finally {
@@ -581,6 +682,24 @@ export function AutoTranslateEngine() {
               missingSet.add(entry.trimmed);
             }
           }
+
+          for (const entry of titlesToCheck) {
+            const custom = lookupCustom(customMap, entry.trimmed);
+            const instant = lookupUiTranslation(entry.trimmed, lang);
+            const cachedValue = custom || instant || cache[entry.trimmed];
+            if (cachedValue && (Boolean(custom) || !isPoisonedIdentity(entry.trimmed, cachedValue, lang))) {
+              const cleanTitle = decodeHtmlEntities(cachedValue);
+              if (entry.el.getAttribute('title') !== cleanTitle) {
+                entry.el.setAttribute('title', cleanTitle);
+              }
+              titleLastRef.current.set(entry.el, cleanTitle);
+            } else if (
+              !inFlightRef.current.has(`${lang}:${entry.trimmed}`) &&
+              !settledNoChangeRef.current.has(`${lang}:${entry.trimmed}`)
+            ) {
+              missingSet.add(entry.trimmed);
+            }
+          }
         } finally {
           isMutatingDomRef.current = false;
         }
@@ -592,80 +711,98 @@ export function AutoTranslateEngine() {
         }
 
         setTranslating(true);
-        const CHUNK_SIZE = 25;
-        const stillUntranslated: string[] = [];
-
+        const CHUNK_SIZE = 40;
+        const batches: string[][] = [];
         for (let i = 0; i < missingList.length; i += CHUNK_SIZE) {
-          if (isDisposed || currentRunId !== runIdRef.current) break;
-          const batch = missingList.slice(i, i + CHUNK_SIZE);
-          batch.forEach((s) => inFlightRef.current.add(`${lang}:${s}`));
+          batches.push(missingList.slice(i, i + CHUNK_SIZE));
+        }
+        const stillUntranslated: string[] = [];
+        let batchCursor = 0;
+        const BATCH_CONCURRENCY = 3;
 
-          try {
-            let res = await fetchWithTimeout('/api/translate', 12_000, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ targetLang: lang, texts: batch }),
-            });
-            if ((res.status === 429 || res.status === 503) && !isDisposed) {
-              await new Promise((r) => window.setTimeout(r, 750));
-              if (!isDisposed && currentRunId === runIdRef.current) {
-                res = await fetchWithTimeout('/api/translate', 12_000, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ targetLang: lang, texts: batch }),
-                });
+        const runBatchWorker = async () => {
+          while (batchCursor < batches.length) {
+            if (isDisposed || currentRunId !== runIdRef.current) break;
+            const batch = batches[batchCursor];
+            batchCursor += 1;
+            batch.forEach((s) => inFlightRef.current.add(`${lang}:${s}`));
+
+            const itemsPayload = batch.map((text) => ({
+              text,
+              context: contextMap.get(text) || 'page:ui',
+            }));
+
+            try {
+              let res = await fetchWithTimeout('/api/translate', 14_000, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ targetLang: lang, items: itemsPayload }),
+              });
+              if ((res.status === 429 || res.status === 503) && !isDisposed) {
+                await new Promise((r) => window.setTimeout(r, 650));
+                if (!isDisposed && currentRunId === runIdRef.current) {
+                  res = await fetchWithTimeout('/api/translate', 14_000, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetLang: lang, items: itemsPayload }),
+                  });
+                }
               }
-            }
-            if (res.ok) {
-              const payload = (await res.json()) as {
-                translations?: Record<string, string>;
-                untranslated?: string[];
-              };
-              const map = payload.translations;
-              const latestCache = memCacheRef.current.get(lang) || {};
-              if (map && typeof map === 'object') {
-                for (const [k, v] of Object.entries(map)) {
-                  if (typeof v === 'string') {
-                    const trimmedV = decodeHtmlEntities(v).trim();
-                    if (trimmedV === k.trim() && !hasThaiScript(k)) {
-                      settledNoChangeRef.current.add(`${lang}:${k}`);
-                    } else if (!isPoisonedIdentity(k, trimmedV, lang)) {
-                      latestCache[k] = trimmedV;
+              if (res.ok) {
+                const payload = (await res.json()) as {
+                  translations?: Record<string, string>;
+                  untranslated?: string[];
+                };
+                const map = payload.translations;
+                const latestCache = memCacheRef.current.get(lang) || {};
+                if (map && typeof map === 'object') {
+                  for (const [k, v] of Object.entries(map)) {
+                    if (typeof v === 'string') {
+                      const trimmedV = decodeHtmlEntities(v).trim();
+                      if (trimmedV === k.trim() && !hasThaiScript(k)) {
+                        settledNoChangeRef.current.add(`${lang}:${k}`);
+                      } else if (!isPoisonedIdentity(k, trimmedV, lang)) {
+                        latestCache[k] = trimmedV;
+                      }
+                    }
+                  }
+                  memCacheRef.current.set(lang, latestCache);
+                  writeLocalCache(lang, latestCache);
+                  if (!isDisposed && currentRunId === runIdRef.current) {
+                    applyMapToNodes(nodesToCheck, fieldsToCheck, titlesToCheck, latestCache);
+                  }
+                }
+                if (Array.isArray(payload.untranslated)) {
+                  for (const item of payload.untranslated) {
+                    if (
+                      typeof item === 'string' &&
+                      !latestCache[item] &&
+                      !settledNoChangeRef.current.has(`${lang}:${item}`)
+                    ) {
+                      stillUntranslated.push(item);
+                    }
+                  }
+                } else {
+                  for (const orig of batch) {
+                    if (!latestCache[orig] && !settledNoChangeRef.current.has(`${lang}:${orig}`)) {
+                      stillUntranslated.push(orig);
                     }
                   }
                 }
-                memCacheRef.current.set(lang, latestCache);
-                writeLocalCache(lang, latestCache);
-                if (!isDisposed && currentRunId === runIdRef.current) {
-                  applyMapToNodes(nodesToCheck, fieldsToCheck, latestCache);
-                }
-              }
-              if (Array.isArray(payload.untranslated)) {
-                for (const item of payload.untranslated) {
-                  if (
-                    typeof item === 'string' &&
-                    !latestCache[item] &&
-                    !settledNoChangeRef.current.has(`${lang}:${item}`)
-                  ) {
-                    stillUntranslated.push(item);
-                  }
-                }
               } else {
-                for (const orig of batch) {
-                  if (!latestCache[orig] && !settledNoChangeRef.current.has(`${lang}:${orig}`)) {
-                    stillUntranslated.push(orig);
-                  }
-                }
+                stillUntranslated.push(...batch);
               }
-            } else {
+            } catch {
               stillUntranslated.push(...batch);
+            } finally {
+              batch.forEach((s) => inFlightRef.current.delete(`${lang}:${s}`));
             }
-          } catch {
-            stillUntranslated.push(...batch);
-          } finally {
-            batch.forEach((s) => inFlightRef.current.delete(`${lang}:${s}`));
           }
-        }
+        };
+
+        await Promise.all(
+          Array.from({ length: Math.min(BATCH_CONCURRENCY, batches.length) }, () => runBatchWorker())
+        );
 
         // Batched visitor-IP GTX fallback for any remaining strings server could not resolve
         if (
@@ -693,7 +830,7 @@ export function AutoTranslateEngine() {
               memCacheRef.current.set(lang, latestCache);
               writeLocalCache(lang, latestCache);
               if (!isDisposed && currentRunId === runIdRef.current) {
-                applyMapToNodes(nodesToCheck, fieldsToCheck, latestCache);
+                applyMapToNodes(nodesToCheck, fieldsToCheck, titlesToCheck, latestCache);
               }
             }
           } catch {
@@ -715,23 +852,9 @@ export function AutoTranslateEngine() {
     const scheduleProcess = () => {
       if (isDisposed) return;
       if (debounceTimer) window.clearTimeout(debounceTimer);
-      if (idleCallbackId !== null && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleCallbackId);
-        idleCallbackId = null;
-      }
       debounceTimer = window.setTimeout(() => {
-        if (typeof window.requestIdleCallback === 'function') {
-          idleCallbackId = window.requestIdleCallback(
-            () => {
-              idleCallbackId = null;
-              void processDomTree();
-            },
-            { timeout: 140 }
-          );
-        } else {
-          void processDomTree();
-        }
-      }, 110);
+        void processDomTree();
+      }, 45);
     };
 
     void processDomTree();
@@ -778,9 +901,6 @@ export function AutoTranslateEngine() {
       isDisposed = true;
       window.removeEventListener('pfd-cms-updated', onCmsUpdated);
       if (debounceTimer) window.clearTimeout(debounceTimer);
-      if (idleCallbackId !== null && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleCallbackId);
-      }
       observer.disconnect();
       restoreAllToOriginal();
     };

@@ -52,12 +52,12 @@ export function LetterToSonrayPage({ onNavigate }: LetterToSonrayPageProps) {
             {pageContent.heading}
           </h1>
           {pageContent.subtitle && (
-            <p className="text-sm sm:text-base font-medium text-[#4930A8] dark:text-[#D5C9FF] leading-relaxed">
+            <p className="text-sm sm:text-base font-medium text-[#4930A8] dark:text-[#D5C9FF] leading-[1.7] max-w-[65ch]">
               {pageContent.subtitle}
             </p>
           )}
           {pageContent.description && (
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+            <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
               {pageContent.description}
             </p>
           )}

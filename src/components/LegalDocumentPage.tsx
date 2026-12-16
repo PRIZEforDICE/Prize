@@ -891,7 +891,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
               <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                 {title}
               </h1>
-              <p className="text-xs text-[#777584] dark:text-[#A19DB2] tabular-nums">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                 {updatedLabel}
               </p>
             </div>
@@ -905,7 +905,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                   key={section.id}
                   type="button"
                   onClick={() => scrollToSection(section.id)}
-                  className="w-full text-left flex items-baseline gap-2.5 py-1 text-xs text-[#6B677B] dark:text-[#A19DB2] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer"
+                  className="w-full text-left flex items-baseline gap-2.5 py-1 text-xs text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors cursor-pointer"
                 >
                   <span className="font-mono text-[11px] text-[#6D4AFF] dark:text-[#B9A7FF] tabular-nums shrink-0">
                     {section.number}.
@@ -916,7 +916,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
             </nav>
 
             <div className="pt-4 border-t border-[#E6E3EF] dark:border-[#282438] space-y-3">
-              <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                 {disclaimerText}
               </p>
               <button
@@ -930,8 +930,8 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
             </div>
           </aside>
 
-          {/* Main Reading Column (65-75ch Optimal Measure) */}
-          <article className="lg:col-span-8 max-w-2xl space-y-8">
+          {/* Main Reading Column (65ch Optimal Measure) */}
+          <article className="lg:col-span-8 max-w-[65ch] space-y-8">
             {sections.map((section) => (
               <section
                 key={section.id}
@@ -948,7 +948,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                 {section.paragraphs?.map((para, idx) => (
                   <p
                     key={idx}
-                    className="text-sm sm:text-[15px] leading-relaxed text-[#464354] dark:text-[#CEC9DE]"
+                    className="text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4]"
                   >
                     {para}
                   </p>
@@ -959,7 +959,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                     {section.bullets.map((bullet, idx) => (
                       <li
                         key={idx}
-                        className="text-sm sm:text-[15px] leading-relaxed text-[#464354] dark:text-[#CEC9DE]"
+                        className="text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4]"
                       >
                         {bullet.lead && (
                           <strong className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mr-1.5">
@@ -973,12 +973,12 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
                 )}
 
                 {section.id === 'privacy-8' && !isEn && (
-                  <p className="text-sm sm:text-[15px] leading-relaxed text-[#464354] dark:text-[#CEC9DE] pt-1">
+                  <p className="text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] pt-1">
                     ผู้ใช้งานสามารถติดต่อผู้ดูแลเว็บไซต์ผ่านช่องทางติดต่อของ PRIZEFORDICE.COM เพื่อใช้สิทธิดังกล่าว
                   </p>
                 )}
                 {section.id === 'privacy-8' && isEn && (
-                  <p className="text-sm sm:text-[15px] leading-relaxed text-[#464354] dark:text-[#CEC9DE] pt-1">
+                  <p className="text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] pt-1">
                     To exercise these rights, please contact us through our website contact channels or social media.
                   </p>
                 )}
@@ -1006,7 +1006,7 @@ export function LegalDocumentPage({ docType, onNavigate }: LegalDocumentPageProp
             ))}
 
             {/* Related Policy Cross-Links & Document Footer Note */}
-            <div className="pt-5 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#777584] dark:text-[#A19DB2]">
+            <div className="pt-5 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="font-medium text-[#22212A] dark:text-[#F4F3F8]">
                   {isEn ? 'Related Documents:' : 'เอกสารนโยบายที่เกี่ยวข้อง:'}

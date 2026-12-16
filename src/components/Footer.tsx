@@ -150,10 +150,10 @@ export function Footer({
             <p className="text-sm font-medium bg-gradient-to-r from-[#6D4AFF] via-[#D946EF] to-[#0EA5E9] bg-clip-text text-transparent">
               {settings.tagline}
             </p>
-            <p className="text-xs sm:text-sm leading-relaxed text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-sm leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch]">
               {settings.description}
             </p>
-            <p className="text-xs text-[#5E5B6B] dark:text-[#B4AFC8]">
+            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Contact:' : 'ติดต่อเว็บไซต์:'}{' '}
               <a
                 href={`mailto:${settings.contactEmail || 'contact@prizefordice.com'}`}
@@ -210,7 +210,7 @@ export function Footer({
                                     onNavigate(link.href);
                                   }
                                 }}
-                                className="block truncate text-xs text-[#777584] dark:text-[#A19DB2] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
+                                className="block truncate text-xs leading-[1.6] text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#6D4AFF] dark:hover:text-[#B9A7FF] transition-colors"
                               >
                                 {link.label}
                               </a>
@@ -225,7 +225,7 @@ export function Footer({
         </div>
 
         {/* Locked Copyright, Socials, Legal Links, Disclaimer & Last Updated */}
-        <div className="pt-6 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#777584] dark:text-[#A19DB2]">
+        <div className="pt-6 border-t border-[#E6E3EF] dark:border-[#282438] space-y-4 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
           {/* Row 1: Copyright + Official Socials & Language Switcher */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
             <p
@@ -276,7 +276,7 @@ export function Footer({
                       transition={{ duration: 0.14 }}
                       className="absolute right-0 bottom-full mb-2 w-52 max-h-80 overflow-y-auto rounded-2xl bg-white/95 dark:bg-[#191529]/95 backdrop-blur-xl border border-[#E2DCFF] dark:border-[#322B4A] shadow-2xl p-1.5 z-50"
                     >
-                      <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8E89A3] dark:text-[#8E88A8]">
+                      <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
                         {isEn ? 'Language' : 'เลือกภาษา'}
                       </p>
                       {LANGUAGE_OPTIONS.map((opt) => (
@@ -344,13 +344,13 @@ export function Footer({
 
           {/* Row 3: Disclaimer + Last Updated & Admin Portal */}
           <div className="pt-3.5 border-t border-[#ECE8F4] dark:border-[#211D30] flex flex-col lg:flex-row lg:items-end justify-between gap-3">
-            <p className="text-[11px] leading-relaxed text-[#777584] dark:text-[#9691A8] max-w-4xl">
+            <p className="text-xs leading-[1.7] text-[#5B576C] dark:text-[#B4AFC9] max-w-4xl">
               {isEn
                 ? 'PRIZEFORDICE.COM is an independent fan-made website and is not affiliated with, endorsed by, or officially associated with DICE or their management. All rights to third-party content belong to their respective owners.'
                 : 'PRIZEFORDICE.COM เป็นเว็บไซต์แฟนคลับอิสระที่จัดทำขึ้นเพื่อสนับสนุนและเผยแพร่ข้อมูลเกี่ยวกับ DICE โดยไม่ได้มีความเกี่ยวข้องอย่างเป็นทางการกับศิลปิน ค่ายเพลง หรือต้นสังกัดแต่อย่างใด ลิขสิทธิ์ของเนื้อหาและผลงานที่เป็นของบุคคลที่สามเป็นของเจ้าของสิทธิ์นั้น ๆ'}
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap shrink-0 lg:justify-end">
-              <p className="text-[11px] text-[#777584] dark:text-[#9691A8] tabular-nums">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                 {isEn
                   ? `Last updated: ${formattedUpdatedAt}`
                   : `อัปเดตเว็บไซต์ล่าสุด: ${formattedUpdatedAt}`}

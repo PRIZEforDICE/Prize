@@ -1,12 +1,12 @@
 {
-  "projectId": "eng-tempo-0wk2q",
-  "appId": "1:57849544488:web:8dad227684d0b4f3345a1d",
-  "apiKey": "AIzaSyCJqfueXiVXVmCT5sb9Q2qHz13-D95Wl8o",
-  "authDomain": "eng-tempo-0wk2q.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-prizefordice1-f1c81781-fc59-4afd-b6c1-96e0096fb28f",
-  "storageBucket": "eng-tempo-0wk2q.firebasestorage.app",
-  "messagingSenderId": "57849544488",
+  "projectId": "prizefordice-b55f8",
+  "appId": "1:665432715831:web:59db339f7b13eb233045b2",
+  "apiKey": "AIzaSyC8zp6fLRFXlW4G3WmUX420nhRfyX8L0Vs",
+  "authDomain": "prizefordice-b55f8.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-prize-374b1337-f936-4f91-90ab-fba02962266b",
+  "storageBucket": "prizefordice-b55f8.firebasestorage.app",
+  "messagingSenderId": "665432715831",
   "measurementId": "",
-  "oAuthClientId": "57849544488-na7s85tdgta9klqnj3mmr0imspk77b56.apps.googleusercontent.com",
+  "oAuthClientId": "665432715831-38nj6i4s07c83m3c08d9hc15p400ckrj.apps.googleusercontent.com",
   "recaptchaSiteKey": ""
 }

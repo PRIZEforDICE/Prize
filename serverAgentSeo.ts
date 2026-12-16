@@ -18,6 +18,7 @@ export const DEFAULT_CONTACT_EMAIL = 'contact@prizefordice.com';
 
 const STATIC_KNOWN_PATHS = new Set<string>([
   '/',
+  '/blog',
   '/about',
   '/contact',
   '/terms',
@@ -71,6 +72,7 @@ const STATIC_KNOWN_PATHS = new Set<string>([
 
 const SITEMAP_PATHS: { path: string; changefreq: string; priority: string }[] = [
   { path: '/', changefreq: 'daily', priority: '1.0' },
+  { path: '/blog', changefreq: 'daily', priority: '0.95' },
   { path: '/schedule', changefreq: 'daily', priority: '0.95' },
   { path: '/news', changefreq: 'daily', priority: '0.95' },
   { path: '/dice', changefreq: 'weekly', priority: '0.9' },

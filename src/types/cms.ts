@@ -8,19 +8,41 @@ export type NewsCategory =
   | 'News'
   | 'Other';
 
+export interface EditorialLyricsBlock {
+  title: string;
+  subtitle?: string;
+  original: string[];
+  translation: string[];
+}
+
+export interface EditorialBulletPoint {
+  lead: string;
+  text: string;
+}
+
 export interface NewsItem {
   id: string;
   slug: string;
   title: string;
   category: NewsCategory;
+  storyLabel?: string;
+  watermarkText?: string;
+  subtitleHeading?: string;
   publishedAt: string;
   displayDate: string;
   readTime: string;
   description: string;
   content: string[];
   coverImage?: string;
+  inlineImage?: string;
+  inlineImageCredit?: string;
+  lyricsBlock?: EditorialLyricsBlock;
+  icymiTitle?: string;
+  icymiQuote?: string;
+  bullets?: EditorialBulletPoint[];
   editorialPlateVariant?: 'typography' | 'prism' | 'broadcast';
   author: string;
+  authorInitial?: string;
   tags: string[];
   sourceName?: string;
   sourceUrl?: string;

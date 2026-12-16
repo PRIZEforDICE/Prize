@@ -50,14 +50,14 @@ const CATEGORY_TABS: { id: TranslationCategoryId; label: string }[] = [
   { id: 'news', label: 'ข่าวสาร' },
   { id: 'schedule', label: 'ตารางงาน' },
   { id: 'works', label: 'ผลงาน & อัลบั้ม' },
-  { id: 'gallery-artists', label: 'คลังภาพ & ศิลปิน' },
+  { id: 'gallery-artists', label: 'ศิลปิน & เมมเบอร์' },
   { id: 'extensions', label: 'Extension Tools' },
   { id: 'site-settings', label: 'ข้อมูลเว็บไซต์' },
   { id: 'custom', label: 'ข้อความที่เพิ่มเอง' },
 ];
 
 const inputCls =
-  'h-9 px-3 rounded-xl bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs font-normal text-[#22212A] dark:text-[#F4F3F8] placeholder:font-light placeholder:text-[#A39EB5] dark:placeholder:text-[#625C78] focus:outline-none focus:border-[#6D4AFF] w-full';
+  'h-10 px-3.5 rounded-xl bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs sm:text-[13px] font-normal text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#9892AC] dark:placeholder:text-[#6D6785] focus:outline-none focus:border-[#6D4AFF] w-full';
 
 export function AdminTranslationsManager() {
   const {
@@ -190,12 +190,7 @@ export function AdminTranslationsManager() {
       push(w.durationOrFormat, 'works', `รูปแบบ · ${w.title}`);
     }
 
-    // 8. Gallery & Artists
-    for (const g of cmsStore.getGalleryItems()) {
-      push(g.title, 'gallery-artists', `คลังภาพ · ${g.albumTitle}`);
-      push(g.caption, 'gallery-artists', `คำบรรยายภาพ · ${g.title}`);
-      push(g.category, 'gallery-artists', `หมวดภาพ · ${g.title}`);
-    }
+    // 8. Artists & Facts
     for (const a of cmsStore.getArtists()) {
       push(a.position, 'gallery-artists', `ตำแหน่ง · ${a.stageName}`);
       push(a.zodiac, 'gallery-artists', `ราศี · ${a.stageName}`);
@@ -475,10 +470,10 @@ export function AdminTranslationsManager() {
       <div className="rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#ECE9F4] dark:border-[#262236]">
           <div>
-            <h2 className="text-base font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+            <h2 className="text-base sm:text-lg font-semibold text-[#22212A] dark:text-[#F4F3F8]">
               จัดการคำแปลและคีย์ทุกภาษาทั้งเว็บไซต์ (8 ภาษา)
             </h2>
-            <p className="text-xs font-light text-[#777584] dark:text-[#A19DB2] mt-0.5">
+            <p className="text-xs sm:text-sm text-[#5D5870] dark:text-[#B0AAC4] mt-0.5 leading-relaxed">
               กำหนดคำแปลเฉพาะของทุกหน้า (รวมถึงจดหมายถึงซันเรย์, เมนู, ข่าว, ตารางงาน, ผลงาน) ด้วยตนเองครบ 7 ภาษาปลายทาง
             </p>
           </div>

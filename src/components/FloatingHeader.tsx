@@ -56,7 +56,7 @@ function MinimalUserIcon({ className = 'w-5 h-5' }: { className?: string }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.9"
+      strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={className}
@@ -64,6 +64,41 @@ function MinimalUserIcon({ className = 'w-5 h-5' }: { className?: string }) {
     >
       <circle cx="12" cy="8" r="4" />
       <path d="M5.2 19.8a6.8 6.8 0 0 1 13.6 0" />
+    </svg>
+  );
+}
+
+function NavXIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function NavFacebookIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z" />
+    </svg>
+  );
+}
+
+function NavInstagramIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -164,8 +199,13 @@ export function FloatingHeader({
   const [readNotifIds, setReadNotifIds] = useState<string[]>(() => readStoredNotifIds());
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHeaderHidden, setIsHeaderHidden] = useState(false);
   const headerWrapperRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef<number>(typeof window !== 'undefined' ? window.scrollY : 0);
+
+  const hasOpenOverlay =
+    isMegaOpen || isMobileOpen || isLangMenuOpen || isNotifOpen || isProfileMenuOpen;
 
   const notifications = useMemo(
     () =>
@@ -229,7 +269,14 @@ export function FloatingHeader({
     setIsLangMenuOpen(false);
     setIsNotifOpen(false);
     setIsProfileMenuOpen(false);
+    setIsHeaderHidden(false);
   }, [currentPath]);
+
+  useEffect(() => {
+    if (hasOpenOverlay) {
+      setIsHeaderHidden(false);
+    }
+  }, [hasOpenOverlay]);
 
   useEffect(() => {
     let rafId = 0;
@@ -237,8 +284,23 @@ export function FloatingHeader({
       if (rafId) return;
       rafId = window.requestAnimationFrame(() => {
         rafId = 0;
-        const scrolled = window.scrollY > 16;
+        const currentY = Math.max(0, window.scrollY || 0);
+        const prevY = lastScrollYRef.current;
+        const delta = currentY - prevY;
+        lastScrollYRef.current = currentY;
+
+        const scrolled = currentY > 16;
         setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+
+        if (hasOpenOverlay || currentY <= 48) {
+          setIsHeaderHidden(false);
+          return;
+        }
+        if (delta > 6 && currentY > 88) {
+          setIsHeaderHidden(true);
+        } else if (delta < -4) {
+          setIsHeaderHidden(false);
+        }
       });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -246,7 +308,7 @@ export function FloatingHeader({
       window.removeEventListener('scroll', handleScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [hasOpenOverlay]);
 
   useEffect(() => {
     const handleClickOutside = (event: PointerEvent) => {
@@ -320,7 +382,11 @@ export function FloatingHeader({
   return (
     <div
       ref={headerWrapperRef}
-      className="fixed top-0 inset-x-0 z-40 px-2.5 sm:px-6 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))] pointer-events-none"
+      className={`fixed top-0 inset-x-0 z-40 px-2.5 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        isHeaderHidden
+          ? '-translate-y-[140%] opacity-0 pointer-events-none'
+          : 'translate-y-0 opacity-100 pointer-events-none'
+      }`}
       onMouseLeave={scheduleCloseMegaMenu}
     >
       {/* Mobile Drawer / Notification Sheet Dimmed Backdrop */}
@@ -346,122 +412,165 @@ export function FloatingHeader({
 
       <div className="relative z-50 max-w-7xl mx-auto pointer-events-auto">
         <header
-          className={`relative flex items-center justify-between gap-1.5 sm:gap-4 h-[54px] sm:h-[66px] px-2.5 sm:px-5 rounded-2xl sm:rounded-3xl border transition-[background-color,border-color,box-shadow] duration-200 backdrop-blur-md ${
+          className={`relative flex items-center justify-between gap-2 sm:gap-4 h-[52px] sm:h-[60px] px-4 sm:px-7 rounded-full border transition-[background-color,border-color,box-shadow] duration-200 backdrop-blur-xl ${
             isScrolled || isMegaOpen || isMobileOpen
-              ? 'bg-white/92 dark:bg-[#15131E]/92 border-[#E2DCFF] dark:border-[#2F274B] shadow-[0_12px_34px_-12px_rgba(109,74,255,0.2)] dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.55)]'
-              : 'bg-white/80 dark:bg-[#15131E]/80 border-[#E6E3EF]/85 dark:border-[#282438]/85 shadow-[0_6px_22px_-8px_rgba(109,74,255,0.12)]'
+              ? 'bg-[#DCDAE5]/94 dark:bg-[#191625]/92 border-white/65 dark:border-white/14 shadow-[0_14px_38px_-14px_rgba(17,14,30,0.42)]'
+              : 'bg-[#D6D4E0]/88 dark:bg-[#181523]/86 border-white/50 dark:border-white/12 shadow-[0_12px_32px_-12px_rgba(17,14,30,0.34)]'
           }`}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden"
-          >
-            <span className="block w-full h-[2.5px] bg-[linear-gradient(to_right,#6D4AFF,#D946EF,#0EA5E9,#F43F5E)]" />
-          </div>
-          {/* Zone 1: Responsive PRIZE FOR DICE | WEBSITE Logo */}
-          <a
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              handleLinkClick('/');
-            }}
-            aria-label={isEn ? 'PRIZE FOR DICE Home' : 'PRIZE FOR DICE หน้าแรก'}
-            className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-lg"
-          >
-            {websiteLogo.includes('PRIZEFORDICEBKnoBG') || websiteLogo.includes('PRIZEFORDICEWTnoBG') ? (
-              <div className="relative h-6 sm:h-7 lg:h-8 w-[60px] sm:w-[72px] lg:w-[80px] overflow-hidden flex items-center justify-center">
+          {/* Left: Stacked PRIZE FOR DICE Logo + Clean Flat Navigation Links */}
+          <div className="flex items-center min-w-0 flex-1">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('/');
+              }}
+              aria-label={isEn ? 'PRIZE FOR DICE Home' : 'PRIZE FOR DICE หน้าแรก'}
+              className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-full"
+            >
+              {websiteLogo.includes('PRIZEFORDICEBKnoBG') || websiteLogo.includes('PRIZEFORDICEWTnoBG') ? (
+                <div className="relative h-7 sm:h-8 w-[64px] sm:w-[78px] overflow-hidden flex items-center justify-center">
+                  <img
+                    src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICEBKnoBG_f582355f.png', 480)}
+                    alt="PRIZE FOR DICE"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="block dark:hidden w-[82px] sm:w-[98px] aspect-square max-w-none object-contain"
+                  />
+                  <img
+                    src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICEWTnoBG_29681887.png', 480)}
+                    alt="PRIZE FOR DICE"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="hidden dark:block w-[82px] sm:w-[98px] aspect-square max-w-none object-contain"
+                  />
+                </div>
+              ) : (
                 <img
-                  src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICEBKnoBG_f582355f.png', 480)}
+                  src={resolveOptimizedImageUrl(websiteLogo, 480)}
                   alt="PRIZE FOR DICE"
                   decoding="async"
                   fetchPriority="high"
-                  className="block dark:hidden w-[78px] sm:w-[94px] lg:w-[104px] aspect-square max-w-none object-contain"
+                  className="h-6 sm:h-8 w-auto max-w-[100px] sm:max-w-[116px] object-contain dark:invert"
                 />
-                <img
-                  src={resolveOptimizedImageUrl('/assets/aistudio/PRIZEFORDICEWTnoBG_29681887.png', 480)}
-                  alt="PRIZE FOR DICE"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="hidden dark:block w-[78px] sm:w-[94px] lg:w-[104px] aspect-square max-w-none object-contain"
-                />
-              </div>
-            ) : (
-              <img
-                src={resolveOptimizedImageUrl(websiteLogo, 480)}
-                alt="PRIZE FOR DICE"
-                decoding="async"
-                fetchPriority="high"
-                className="h-6 sm:h-7 lg:h-8 w-auto max-w-[100px] sm:max-w-[116px] object-contain dark:invert"
-              />
-            )}
-          </a>
+              )}
+            </a>
 
-          {/* Zone 2: Primary Navigation + Mega Menu Trigger ONLY on All Pages */}
-          <nav
-            aria-label={isEn ? 'Main navigation' : 'เมนูหลัก'}
-            className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1.5 text-[12.5px] xl:text-sm font-medium text-[#777584] dark:text-[#A19DB2] min-w-0"
-          >
-            {menuItems.map((item) => {
-              const isExternal = item.href.startsWith('http');
-              const isActive =
-                !isExternal &&
-                (item.href === '/'
-                  ? currentPath === '/'
-                  : currentPath === item.href || currentPath.startsWith(`${item.href}/`));
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target={isExternal ? '_blank' : undefined}
-                  rel={isExternal ? 'noreferrer' : undefined}
-                  onMouseEnter={() => {
-                    setIsMegaOpen(false);
-                    if (!isExternal) prefetchRouteChunk(item.href);
-                  }}
-                  onFocus={() => {
-                    if (!isExternal) prefetchRouteChunk(item.href);
-                  }}
-                  onClick={(e) => {
-                    if (!isExternal) {
-                      e.preventDefault();
-                      handleLinkClick(item.href);
-                    }
-                  }}
-                  className={`relative inline-flex items-center justify-center h-9 px-1.5 xl:px-2.5 rounded-lg leading-none transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none ${
-                    isActive
-                      ? 'text-[#6D4AFF] dark:text-[#B9A7FF] font-semibold'
-                      : 'hover:text-[#22212A] dark:hover:text-[#F4F3F8] hover:bg-[#F7F7FA]/70 dark:hover:bg-[#221B3A]/60'
+            {/* Primary Navigation Links (Flat Typography, No Underlines) */}
+            <nav
+              aria-label={isEn ? 'Main navigation' : 'เมนูหลัก'}
+              className="hidden lg:flex items-center gap-1 xl:gap-2 ml-5 xl:ml-9 text-[13px] xl:text-[13.5px] font-medium tracking-[0.01em] text-[#2B2936] dark:text-[#DFDCEB] min-w-0"
+            >
+              {menuItems.map((item) => {
+                const isExternal = item.href.startsWith('http');
+                const isActive =
+                  !isExternal &&
+                  (item.href === '/'
+                    ? currentPath === '/'
+                    : currentPath === item.href || currentPath.startsWith(`${item.href}/`));
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noreferrer' : undefined}
+                    onMouseEnter={() => {
+                      setIsMegaOpen(false);
+                      if (!isExternal) prefetchRouteChunk(item.href);
+                    }}
+                    onFocus={() => {
+                      if (!isExternal) prefetchRouteChunk(item.href);
+                    }}
+                    onClick={(e) => {
+                      if (!isExternal) {
+                        e.preventDefault();
+                        handleLinkClick(item.href);
+                      }
+                    }}
+                    className={`inline-flex items-center justify-center h-8 px-2 xl:px-2.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none ${
+                      isActive
+                        ? 'text-[#110F18] dark:text-white font-semibold'
+                        : 'text-[#2B2936]/85 dark:text-[#DFDCEB]/85 hover:text-[#110F18] dark:hover:text-white hover:bg-black/[0.045] dark:hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                  </a>
+                );
+              })}
+              <button
+                type="button"
+                onMouseEnter={openMegaMenu}
+                onClick={() => setIsMegaOpen((prev) => !prev)}
+                aria-expanded={isMegaOpen}
+                className={`inline-flex items-center justify-center gap-1 h-8 px-2 xl:px-2.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isMegaOpen
+                    ? 'text-[#110F18] dark:text-white bg-black/[0.06] dark:bg-white/[0.1] font-semibold'
+                    : 'text-[#2B2936]/85 dark:text-[#DFDCEB]/85 hover:text-[#110F18] dark:hover:text-white hover:bg-black/[0.045] dark:hover:bg-white/[0.08]'
+                }`}
+              >
+                <span>{isEn ? 'All Pages' : 'เมนูทั้งหมด'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    isMegaOpen ? 'rotate-180' : ''
                   }`}
-                >
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="pfd-active-nav"
-                      transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                      className="absolute inset-x-1.5 xl:inset-x-2 bottom-0.5 h-[2px] rounded-full bg-[#6D4AFF]"
-                    />
-                  )}
-                </a>
-              );
-            })}
+                />
+              </button>
+            </nav>
+          </div>
+
+          {/* Right: Monochrome Social Icons + Search + Utility Controls */}
+          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 text-[#1F1D29] dark:text-[#F4F3F8]">
+            {/* Official Social Links matching reference rhythm */}
+            <div className="hidden sm:flex items-center gap-0.5 mr-0.5">
+              <a
+                href="https://x.com/DICE_SONRAY"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="X (@DICE_SONRAY)"
+                title="X (@DICE_SONRAY)"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors shrink-0"
+              >
+                <NavXIcon className="w-[15px] h-[15px]" />
+              </a>
+              <a
+                href="https://www.facebook.com/DICE.SONRAY"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook (DICE.SONRAY)"
+                title="Facebook (DICE.SONRAY)"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors shrink-0"
+              >
+                <NavFacebookIcon className="w-[15px] h-[15px]" />
+              </a>
+              <a
+                href="https://www.instagram.com/dice.sonray/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram (@dice.sonray)"
+                title="Instagram (@dice.sonray)"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors shrink-0"
+              >
+                <NavInstagramIcon className="w-[16px] h-[16px]" />
+              </a>
+            </div>
+
             <button
               type="button"
-              onMouseEnter={openMegaMenu}
-              onClick={() => setIsMegaOpen((prev) => !prev)}
-              aria-expanded={isMegaOpen}
-              className="relative inline-flex items-center justify-center gap-1 h-9 px-1.5 xl:px-2.5 rounded-lg leading-none text-[#4930A8] dark:text-[#B9A7FF] hover:text-[#6D4AFF] hover:bg-[#F7F7FA]/70 dark:hover:bg-[#221B3A]/60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => {
+                setIsMobileOpen(false);
+                setIsLangMenuOpen(false);
+                setIsNotifOpen(false);
+                setIsProfileMenuOpen(false);
+                onOpenSearch();
+              }}
+              aria-label={isEn ? 'Search' : 'ค้นหา'}
+              title={isEn ? 'Search' : 'ค้นหา'}
+              className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition-colors shrink-0 cursor-pointer"
             >
-              <span>{isEn ? 'All Pages' : 'เมนูทั้งหมด'}</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  isMegaOpen ? 'rotate-180' : ''
-                }`}
-              />
+              <Search className="w-[17px] h-[17px]" />
             </button>
-          </nav>
 
-          {/* Zone 3: Globe-only Language Switcher + Search-icon to /search + Always-open Profile Dropdown */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div className="relative flex items-center shrink-0">
               <button
                 type="button"
@@ -474,13 +583,13 @@ export function FloatingHeader({
                 aria-expanded={isLangMenuOpen}
                 aria-label={isEn ? `Change language (${lang.toUpperCase()})` : `เปลี่ยนภาษา (${lang.toUpperCase()})`}
                 title={isEn ? 'Switch language' : 'สลับภาษาเว็บไซต์'}
-                className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors cursor-pointer shrink-0 ${
+                className={`flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-colors cursor-pointer shrink-0 ${
                   isLangMenuOpen
-                    ? 'border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-xs'
-                    : 'border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] dark:hover:bg-[#372B63] text-[#4930A8] dark:text-[#EFEAFF]'
+                    ? 'bg-[#1F1D29] text-white dark:bg-white dark:text-[#181523]'
+                    : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                 }`}
               >
-                <Globe className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0" />
+                <Globe className="w-[17px] h-[17px] shrink-0" />
               </button>
 
               <AnimatePresence>
@@ -491,9 +600,9 @@ export function FloatingHeader({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute right-0 top-full mt-2 w-52 max-h-80 overflow-y-auto rounded-2xl bg-white/92 dark:bg-[#191529]/95 backdrop-blur-xl border border-[#E2DCFF] dark:border-[#322B4A] shadow-2xl p-1.5 z-50"
+                    className="absolute right-0 top-full mt-2 w-52 max-h-80 overflow-y-auto rounded-2xl bg-white/95 dark:bg-[#191529]/95 backdrop-blur-xl border border-[#E2DCFF] dark:border-[#322B4A] shadow-2xl p-1.5 z-50"
                   >
-                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8E89A3] dark:text-[#8E88A8]">
+                    <p className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
                       {isEn ? 'Language' : 'เลือกภาษา'}
                     </p>
                     {LANGUAGE_OPTIONS.map((opt) => (
@@ -521,22 +630,6 @@ export function FloatingHeader({
               </AnimatePresence>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsMobileOpen(false);
-                setIsLangMenuOpen(false);
-                setIsNotifOpen(false);
-                setIsProfileMenuOpen(false);
-                onOpenSearch();
-              }}
-              aria-label={isEn ? 'Search' : 'ค้นหา'}
-              title={isEn ? 'Search' : 'ค้นหา'}
-              className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] dark:hover:bg-[#372B63] text-[#4930A8] dark:text-[#EFEAFF] transition-colors shrink-0 cursor-pointer"
-            >
-              <Search className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-            </button>
-
             {/* Notification Bell Trigger */}
             {isNotifBellEnabled && (
               <div className="relative flex items-center shrink-0">
@@ -555,19 +648,19 @@ export function FloatingHeader({
                       : `การแจ้งเตือน (${unreadCount} รายการใหม่)`
                   }
                   title={notifHeaderTitle}
-                  className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors shrink-0 cursor-pointer ${
+                  className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-colors shrink-0 cursor-pointer ${
                     isNotifOpen
-                      ? 'border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-xs'
-                      : 'border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] dark:hover:bg-[#372B63] text-[#4930A8] dark:text-[#EFEAFF]'
+                      ? 'bg-[#1F1D29] text-white dark:bg-white dark:text-[#181523]'
+                      : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                   }`}
                 >
-                  <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+                  <Bell className="w-[17px] h-[17px]" />
                   {unreadCount > 0 && (
                     <span
-                      className={`absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold inline-flex items-center justify-center tabular-nums border ${
+                      className={`absolute top-0.5 right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full text-[9px] font-bold inline-flex items-center justify-center tabular-nums border ${
                         isNotifOpen
-                          ? 'bg-white text-[#6D4AFF] border-[#6D4AFF]'
-                          : 'bg-[#6D4AFF] text-white border-white dark:border-[#15131E]'
+                          ? 'bg-white text-[#1F1D29] border-[#1F1D29]'
+                          : 'bg-[#6D4AFF] text-white border-[#D6D4E0] dark:border-[#181523]'
                       }`}
                     >
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -577,7 +670,7 @@ export function FloatingHeader({
               </div>
             )}
 
-            {/* Far-Right Corner: Profile Icon + Dropdown Menu (Sign In / Theme / Help when signed out) */}
+            {/* Profile Icon + Dropdown Menu */}
             <div className="relative flex items-center shrink-0">
               <button
                 type="button"
@@ -604,10 +697,10 @@ export function FloatingHeader({
                       ? 'Menu: Sign In · Theme · Help'
                       : 'เข้าสู่ระบบ · ธีม · ช่วยเหลือ'
                 }
-                className={`relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors shrink-0 cursor-pointer overflow-hidden p-0 ${
+                className={`relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-colors shrink-0 cursor-pointer overflow-hidden p-0 ${
                   isProfileMenuOpen
-                    ? 'border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-xs'
-                    : 'border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 bg-[#EFEAFF] dark:bg-[#2A214B] hover:bg-[#E2D8FF] dark:hover:bg-[#372B63] text-[#4930A8] dark:text-[#EFEAFF]'
+                    ? 'bg-[#1F1D29] text-white dark:bg-white dark:text-[#181523]'
+                    : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
                 }`}
               >
                 {memberUser?.avatarUrl ? (
@@ -626,7 +719,7 @@ export function FloatingHeader({
                     className="block w-full h-full object-cover"
                   />
                 ) : (
-                  <MinimalUserIcon className="w-4 h-4 sm:w-[19px] sm:h-[19px]" />
+                  <MinimalUserIcon className="w-[17px] h-[17px]" />
                 )}
               </button>
 
@@ -647,7 +740,7 @@ export function FloatingHeader({
                             <span className="truncate">{memberUser.displayName}</span>
                             <PrizeVerifiedBadge size="xs" />
                           </p>
-                          <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate mt-0.5">
+                          <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate mt-0.5">
                             {memberUser.email}
                           </p>
                         </div>
@@ -789,10 +882,10 @@ export function FloatingHeader({
                     : 'เปิดเมนู'
               }
               aria-expanded={isMobileOpen}
-              className={`lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors cursor-pointer ${
+              className={`lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-full transition-colors cursor-pointer ${
                 isMobileOpen
-                  ? 'border-[#6D4AFF] bg-[#6D4AFF] text-white shadow-xs'
-                  : 'border-[#6D4AFF]/25 dark:border-[#9E87FF]/30 bg-[#EFEAFF] dark:bg-[#2A214B] text-[#4930A8] dark:text-[#EFEAFF]'
+                  ? 'bg-[#1F1D29] text-white dark:bg-white dark:text-[#181523]'
+                  : 'hover:bg-black/[0.06] dark:hover:bg-white/[0.1]'
               }`}
             >
               {isMobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -825,7 +918,7 @@ export function FloatingHeader({
                   <p className="text-sm sm:text-[13px] font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                     {notifHeaderTitle}
                   </p>
-                  <p className="text-xs sm:text-[11px] text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                  <p className="text-xs sm:text-[11px] text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                     {unreadCount > 0
                       ? isEn
                         ? `${unreadCount} unread updates`
@@ -876,7 +969,7 @@ export function FloatingHeader({
               {/* Scrollable Feed */}
               <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-[#F0ECF8] dark:divide-[#272238] bg-white dark:bg-[#171424]">
                 {notifications.length === 0 ? (
-                  <div className="py-12 px-5 text-center text-sm sm:text-xs text-[#777584] dark:text-[#A19DB2]">
+                  <div className="py-12 px-5 text-center text-sm sm:text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'No new updates right now.' : 'ยังไม่มีรายการอัปเดตใหม่ในขณะนี้'}
                   </div>
                 ) : (
@@ -907,7 +1000,7 @@ export function FloatingHeader({
                                 <span aria-hidden="true" className="text-[#B8B2CC] dark:text-[#5B5475]">
                                   ·
                                 </span>
-                                <span className="text-[#7B768F] dark:text-[#A59FB9] tabular-nums">
+                                <span className="text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                                   {item.meta}
                                 </span>
                               </>
@@ -976,7 +1069,7 @@ export function FloatingHeader({
                         className="space-y-2.5 min-w-0"
                       >
                         <div className="pb-1.5 border-b border-[#F2EFF9] dark:border-[#221E33]">
-                          <p className="text-[10px] uppercase tracking-[0.12em] text-[#8E89A3] dark:text-[#8E88A8] font-semibold truncate">
+                          <p className="text-[10px] uppercase tracking-[0.12em] text-[#5B576C] dark:text-[#B4AFC9] font-semibold truncate">
                             {col.englishHeading}
                           </p>
                           <button
@@ -1024,7 +1117,7 @@ export function FloatingHeader({
 
                   {/* Clean Info & Support Utility Bar (Separated from main content columns) */}
                   <div className="pt-4 mt-5 border-t border-[#F2EFF9] dark:border-[#221E33] flex items-center justify-between gap-4">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8E89A3] dark:text-[#8E88A8]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5B576C] dark:text-[#B4AFC9]">
                       {isEn ? 'Info & Support' : 'ข้อมูลเว็บไซต์และช่วยเหลือ'}
                     </span>
                     <div className="flex items-center gap-2">
@@ -1059,7 +1152,7 @@ export function FloatingHeader({
                     <span className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                       {isEn ? 'Recommended for You' : 'แนะนำสำหรับคุณ'}
                     </span>
-                    <span className="text-[11px] text-[#8E89A3] dark:text-[#8E88A8]">
+                    <span className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                       DICE Highlights
                     </span>
                   </div>
@@ -1081,7 +1174,7 @@ export function FloatingHeader({
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                             <span className="text-[#6D4AFF] dark:text-[#B9A7FF] font-medium">
                               {item.category}
                             </span>
@@ -1119,7 +1212,7 @@ export function FloatingHeader({
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#6D4AFF] dark:text-[#B9A7FF]">
                     {isEn ? 'Main Menu' : 'เมนูหลัก'}
                   </p>
-                  <span className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                  <span className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Tap to go' : 'เลือกหน้าที่ต้องการ'}
                   </span>
                 </div>
@@ -1183,7 +1276,7 @@ export function FloatingHeader({
 
               {/* Section 2: Organized Category Accordions (Prevents clutter from 20+ links at once) */}
               <div className="space-y-2">
-                <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#777584] dark:text-[#A19DB2]">
+                <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
                   {isEn ? 'All Categories' : 'หมวดหมู่ทั้งหมด'}
                 </p>
 
@@ -1218,7 +1311,7 @@ export function FloatingHeader({
                               <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                                 {col.heading}
                               </p>
-                              <p className="text-[10px] text-[#777584] dark:text-[#A19DB2] truncate">
+                              <p className="text-[10px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                                 {col.englishHeading} · {visibleLinks.length}{' '}
                                 {isEn ? 'pages' : 'หน้า'}
                               </p>
@@ -1293,7 +1386,7 @@ export function FloatingHeader({
                           <p className="text-xs font-bold text-[#22212A] dark:text-[#F4F3F8] truncate">
                             {isEn ? 'Info & Support' : 'ข้อมูลเว็บและช่วยเหลือ'}
                           </p>
-                          <p className="text-[10px] text-[#777584] dark:text-[#A19DB2] truncate">
+                          <p className="text-[10px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                             {isEn ? 'About · Contact · Help' : 'เกี่ยวกับเว็บ · ติดต่อ · คู่มือช่วยเหลือ'}
                           </p>
                         </div>

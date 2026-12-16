@@ -33,7 +33,7 @@ export function getLanguageOption(lang: Language): LanguageOption {
 
 interface LanguageContextValue {
   lang: Language;
-  setLang: (lang: Language) => void;
+  setLang: (lang: Language, options?: { reload?: boolean }) => void;
   toggleLang: () => void;
   isEn: boolean;
   isTranslating: boolean;
@@ -74,13 +74,44 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   }, [lang]);
 
-  const setLang = useCallback((nextLang: Language) => {
-    setLangState(isSupportedLanguage(nextLang) ? nextLang : 'th');
-  }, []);
+  const setLang = useCallback(
+    (nextLang: Language, options?: { reload?: boolean }) => {
+      const resolvedLang: Language = isSupportedLanguage(nextLang) ? nextLang : 'th';
+      if (resolvedLang === lang) return;
+
+      document.documentElement.lang = resolvedLang;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, resolvedLang);
+      } catch {
+        // Ignore storage write errors
+      }
+
+      if (typeof window !== 'undefined') {
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('lang')) {
+            url.searchParams.set('lang', resolvedLang);
+            window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+          }
+        } catch {
+          // Ignore URL sync errors
+        }
+
+        if (options?.reload !== false) {
+          window.location.reload();
+          return;
+        }
+      }
+
+      setLangState(resolvedLang);
+    },
+    [lang]
+  );
 
   const toggleLang = useCallback(() => {
-    setLangState((prev) => (prev === 'th' ? 'en' : 'th'));
-  }, []);
+    const nextLang: Language = lang === 'th' ? 'en' : 'th';
+    setLang(nextLang);
+  }, [lang, setLang]);
 
   const value = useMemo(
     () => ({

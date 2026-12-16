@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getLanguageOption, useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { normalizeScheduleMode, ScheduleEvent } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import {
@@ -311,6 +312,7 @@ export function ScheduleSection({
   );
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'Online' | 'Onsite'>('ALL');
   const [overviewPosterUrl, setOverviewPosterUrl] = useState<string | null>(null);
+  const { isArmed, handleBlockAction } = useTouchBlockPreview(`${viewMode}-${isFullPage ? 'full' : 'home'}`);
 
   const minScheduleTotal = useMemo(() => {
     const defaultMin = DEFAULT_MIN_SCHEDULE_YEAR * 12 + DEFAULT_MIN_SCHEDULE_MONTH_INDEX;
@@ -518,7 +520,7 @@ export function ScheduleSection({
           <Clock className="w-3.5 h-3.5 text-[#6D4AFF]" />
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+          <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
             {isEn ? 'Date & Time' : 'วันและเวลา'}
           </dt>
           <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
@@ -533,7 +535,7 @@ export function ScheduleSection({
           <MapPin className="w-3.5 h-3.5 text-[#6D4AFF]" />
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+          <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
             {isEn ? 'Venue / Channel' : 'สถานที่ / ช่องทางรับชม'}
           </dt>
           <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 break-words">
@@ -551,7 +553,7 @@ export function ScheduleSection({
           <Users className="w-3.5 h-3.5 text-[#6D4AFF]" />
         </div>
         <div className="min-w-0">
-          <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+          <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
             {isEn ? 'Participating Artist / Members' : 'ศิลปินที่เข้าร่วม'}
           </dt>
           <dd className="font-semibold text-[#4930A8] dark:text-[#D5C9FF] mt-0.5 break-words">
@@ -578,7 +580,7 @@ export function ScheduleSection({
                   : 'ตั้งปฏิทินเตือนความจำในโทรศัพท์'}
               </span>
             </p>
-            <p className="text-[11px] text-[#6B677B] dark:text-[#A19DB2] leading-relaxed">
+            <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
               {isEn
                 ? 'Save this DICE date directly to Apple Calendar or Google Calendar on your device.'
                 : 'บันทึกนัดงานนี้ลงแอปปฏิทินบนมือถือ (iPhone / Android / Google Calendar) เฉพาะเครื่องของคุณ'}
@@ -594,7 +596,7 @@ export function ScheduleSection({
 
         {/* Reminder Lead Time Selector */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <span className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2] shrink-0 mr-1">
+          <span className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9] shrink-0 mr-1">
             {isEn ? 'Alert:' : 'แจ้งเตือน:'}
           </span>
           {REMINDER_LEAD_OPTIONS.map((opt) => {
@@ -868,7 +870,7 @@ export function ScheduleSection({
                       : '#DICESCHEDULE · ตารางงานวันนี้'}
                 </span>
               </span>
-              <span aria-hidden="true" className="text-[#777584] dark:text-[#A19DB2]">
+              <span aria-hidden="true" className="text-[#5B576C] dark:text-[#B4AFC9]">
                 ·
               </span>
               <span className="font-semibold text-[#22212A] dark:text-[#F4F3F8] tabular-nums">
@@ -886,7 +888,7 @@ export function ScheduleSection({
             )}
             {pageContent.subtitle &&
               !pageContent.subtitle.includes('เลือกเดือนและคลิกวันที่') && (
-                <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                   {pageContent.subtitle}
                 </p>
               )}
@@ -1018,7 +1020,7 @@ export function ScheduleSection({
                 </div>
               </div>
 
-              <span className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] tabular-nums">
+              <span className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                 {todayEvents.length > 0
                   ? isEn
                     ? `${todayEvents.length} scheduled today`
@@ -1035,7 +1037,7 @@ export function ScheduleSection({
                   <p className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                     {isEn ? 'No events scheduled for today' : 'วันนี้ยังไม่มีตารางงาน'}
                   </p>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
                     {isEn
                       ? 'Open the full monthly calendar to check upcoming schedules for this month and next month.'
                       : 'กดเข้าไปที่หน้าปฏิทินเต็มเพื่อดูตารางงานทั้งหมดของเดือนนี้และเดือนถัดไปได้เลย'}
@@ -1066,7 +1068,11 @@ export function ScheduleSection({
                     <button
                       key={ev.id}
                       type="button"
-                      onClick={() => onSelectEvent(ev)}
+                      data-pfd-block={`sched-home-${ev.id}`}
+                      data-touch-armed={isArmed(`sched-home-${ev.id}`) ? 'true' : undefined}
+                      onClick={(e) =>
+                        handleBlockAction(`sched-home-${ev.id}`, () => onSelectEvent(ev), e)
+                      }
                       className="group min-h-[76px] text-left p-3.5 sm:p-4 rounded-2xl border border-[#DFD6FF]/80 dark:border-[#342A5B] bg-[#F8F5FF]/75 dark:bg-[#1B172C]/75 hover:border-[#6D4AFF] transition-colors flex items-center gap-3.5 cursor-pointer"
                     >
                       <div
@@ -1083,8 +1089,8 @@ export function ScheduleSection({
                         <p className={`text-[11px] font-semibold tabular-nums truncate ${unitStyle.textClass}`}>
                           {ev.timeDisplay} · {mode} · {resolveScheduleUnit(ev)}
                         </p>
-                        <h4 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] truncate">
-                          {ev.title}
+                        <h4 className="text-sm font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] line-clamp-2">
+                          <span className="pfd-card-title">{ev.title}</span>
                         </h4>
                         <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
                           {ev.location !== '-' ? `${ev.location} · ` : ''}
@@ -1206,7 +1212,7 @@ export function ScheduleSection({
                           : 'คลังประวัติตารางงานที่ผ่านมา (#DICESCHEDULE Archive)'}
                       </span>
                     </h3>
-                    <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                    <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                       {isEn
                         ? 'Browse completed events and past appearances sorted newest-first.'
                         : 'รวมงานที่ผ่านมาของ DICE เรียงตามวันที่ล่าสุด กดที่งานเพื่อดูรายละเอียดและโปสเตอร์'}
@@ -1218,7 +1224,7 @@ export function ScheduleSection({
                 </div>
 
                 {pastArchiveEvents.length === 0 ? (
-                  <div className="rounded-3xl bg-white/95 dark:bg-[#15131E]/95 border border-[#E6E3EF]/85 dark:border-[#2C2642] p-10 text-center space-y-3 text-sm text-[#777584] dark:text-[#A19DB2]">
+                  <div className="rounded-3xl bg-white/95 dark:bg-[#15131E]/95 border border-[#E6E3EF]/85 dark:border-[#2C2642] p-10 text-center space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                     <p>
                       {isEn
                         ? 'No past events match your current filters.'
@@ -1249,7 +1255,15 @@ export function ScheduleSection({
                         <button
                           key={ev.id}
                           type="button"
-                          onClick={() => onSelectEvent(ev)}
+                          data-pfd-block={`sched-archive-${ev.id}`}
+                          data-touch-armed={isArmed(`sched-archive-${ev.id}`) ? 'true' : undefined}
+                          onClick={(e) =>
+                            handleBlockAction(
+                              `sched-archive-${ev.id}`,
+                              () => onSelectEvent(ev),
+                              e
+                            )
+                          }
                           className="w-full p-4 sm:p-5 flex items-center justify-between gap-4 text-left hover:bg-[#F8F5FF]/75 dark:hover:bg-[#1C172E]/75 transition-colors cursor-pointer group"
                         >
                           <div className="flex items-center gap-3.5 min-w-0">
@@ -1269,10 +1283,10 @@ export function ScheduleSection({
                                 <span className="text-[#777584]">·</span>
                                 <span className="text-[#5D596C] dark:text-[#C5C1D6]">{mode}</span>
                               </div>
-                              <h4 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] line-clamp-1">
-                                {ev.title}
+                              <h4 className="text-sm sm:text-base font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] line-clamp-2">
+                                <span className="pfd-card-title">{ev.title}</span>
                               </h4>
-                              <p className="text-xs text-[#777584] dark:text-[#A19DB2] line-clamp-1">
+                              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] line-clamp-1">
                                 {ev.location !== '-' ? `${ev.location} · ` : ''}
                                 {ev.relatedArtist}
                               </p>
@@ -1316,7 +1330,7 @@ export function ScheduleSection({
                           <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] leading-tight truncate">
                             {activeMonth.label}
                           </h3>
-                          <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                          <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                             {isEn ? `${monthEvents.length} events` : `${monthEvents.length} งานในเดือนนี้`}
                           </p>
                         </div>
@@ -1379,7 +1393,7 @@ export function ScheduleSection({
                           className={`py-2 text-center text-[10px] font-semibold tracking-wide ${
                             idx === 0 || idx === 6
                               ? 'text-[#6D4AFF]/80 dark:text-[#B9A7FF]/80'
-                              : 'text-[#777584] dark:text-[#A19DB2]'
+                              : 'text-[#5B576C] dark:text-[#B4AFC9]'
                           }`}
                         >
                           {day}
@@ -1432,7 +1446,7 @@ export function ScheduleSection({
                                     : 'bg-amber-50/95 dark:bg-amber-950/40 border-amber-500 dark:border-amber-400 text-amber-900 dark:text-amber-200 ring-2 ring-amber-400/65'
                                   : hasEvents
                                     ? primaryStyle.tileClass
-                                    : 'bg-white/80 dark:bg-[#181524]/80 border-[#EFEBF7] dark:border-[#262138] text-[#777584] dark:text-[#A19DB2] hover:border-[#6D4AFF]/45'
+                                    : 'bg-white/80 dark:bg-[#181524]/80 border-[#EFEBF7] dark:border-[#262138] text-[#5B576C] dark:text-[#B4AFC9] hover:border-[#6D4AFF]/45'
                             }`}
                           >
                             {dayHasPinnedReminder && (
@@ -1487,7 +1501,7 @@ export function ScheduleSection({
                     </div>
 
                     {/* Unit Color Legend */}
-                    <div className="px-4 py-2.5 border-t border-[#E6E3EF]/80 dark:border-[#282438] bg-[#FAF9FC]/80 dark:bg-[#12101B]/75 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                    <div className="px-4 py-2.5 border-t border-[#E6E3EF]/80 dark:border-[#282438] bg-[#FAF9FC]/80 dark:bg-[#12101B]/75 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="inline-flex items-center gap-1.5 font-medium text-amber-800 dark:text-amber-300">
                           <span className="w-2.5 h-2.5 rounded-[4px] border-2 border-amber-500 bg-amber-100 dark:bg-amber-950/60" />
@@ -1531,8 +1545,16 @@ export function ScheduleSection({
                                 <button
                                   key={ev.id}
                                   type="button"
-                                  onClick={() => handleSelectCalendarDay(ev.dayOfMonth, [ev])}
-                                  className={`w-full min-h-[52px] text-left py-2 px-2.5 rounded-2xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
+                                  data-pfd-block={`sched-cal-jump-${ev.id}`}
+                                  data-touch-armed={isArmed(`sched-cal-jump-${ev.id}`) ? 'true' : undefined}
+                                  onClick={(e) =>
+                                    handleBlockAction(
+                                      `sched-cal-jump-${ev.id}`,
+                                      () => handleSelectCalendarDay(ev.dayOfMonth, [ev]),
+                                      e
+                                    )
+                                  }
+                                  className={`group w-full min-h-[52px] text-left py-2 px-2.5 rounded-2xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
                                     isCurrent
                                       ? 'bg-[#EFEAFF] dark:bg-[#231B3E] text-[#4930A8] dark:text-white'
                                       : 'hover:bg-[#FAF9FC] dark:hover:bg-[#1B172C]/75'
@@ -1545,8 +1567,10 @@ export function ScheduleSection({
                                       {ev.dayNumber}
                                     </span>
                                     <div className="min-w-0">
-                                      <p className="text-xs font-semibold truncate">{ev.title}</p>
-                                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate tabular-nums">
+                                      <p className="text-xs font-semibold leading-[1.45] pb-[1px] line-clamp-2">
+                                        <span className="pfd-card-title">{ev.title}</span>
+                                      </p>
+                                      <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate tabular-nums">
                                         {ev.timeDisplay} · {ev.relatedArtist}
                                       </p>
                                     </div>
@@ -1717,7 +1741,7 @@ export function ScheduleSection({
                                   <h3 className="text-lg sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                                     {ev.title}
                                   </h3>
-                                  <p className="text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                                     {ev.description}
                                   </p>
                                 </div>
@@ -1745,7 +1769,7 @@ export function ScheduleSection({
                                 ? `No events on ${String(selectedDay).padStart(2, '0')} ${activeMonth.shortLabel}`
                                 : `ไม่มีตารางงานในวันที่ ${selectedDay} ${activeMonth.label}`}
                           </h3>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] max-w-sm mx-auto leading-relaxed">
+                          <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[46ch] mx-auto leading-[1.7]">
                             {onlyMyAppointments
                               ? isEn
                                 ? 'You have no pinned appointments on this date. Show all official schedules or pin an event from the calendar.'
@@ -1833,13 +1857,13 @@ export function ScheduleSection({
                       </button>
                     )}
                   </div>
-                  <span className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                  <span className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                     {monthEvents.length} {isEn ? 'events' : 'รายการ'}
                   </span>
                 </div>
 
                 {monthEvents.length === 0 ? (
-                  <div className="rounded-3xl bg-white/95 dark:bg-[#15131E]/95 border border-[#E6E3EF]/85 dark:border-[#2C2642] p-8 sm:p-10 text-center text-sm text-[#777584] dark:text-[#A19DB2] space-y-3">
+                  <div className="rounded-3xl bg-white/95 dark:bg-[#15131E]/95 border border-[#E6E3EF]/85 dark:border-[#2C2642] p-8 sm:p-10 text-center text-sm text-[#5B576C] dark:text-[#B4AFC9] space-y-3">
                     <p>
                       {onlyMyAppointments
                         ? isEn
@@ -1873,13 +1897,17 @@ export function ScheduleSection({
                       return (
                         <div
                           key={ev.id}
-                          onClick={() => onSelectEvent(ev)}
+                          data-pfd-block={`sched-list-${ev.id}`}
+                          data-touch-armed={isArmed(`sched-list-${ev.id}`) ? 'true' : undefined}
+                          onClick={(e) =>
+                            handleBlockAction(`sched-list-${ev.id}`, () => onSelectEvent(ev), e)
+                          }
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
                               e.preventDefault();
-                              onSelectEvent(ev);
+                              handleBlockAction(`sched-list-${ev.id}`, () => onSelectEvent(ev), e);
                             }
                           }}
                           className={`group p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 hover:bg-[#F8F5FF]/75 dark:hover:bg-[#1C172E]/75 transition-colors cursor-pointer ${
@@ -1920,10 +1948,10 @@ export function ScheduleSection({
                                   </span>
                                 )}
                               </div>
-                              <h3 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] leading-snug">
-                                {ev.title}
+                              <h3 className="text-sm sm:text-base font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF]">
+                                <span className="pfd-card-title">{ev.title}</span>
                               </h3>
-                              <p className="text-xs text-[#777584] dark:text-[#A19DB2] line-clamp-1">
+                              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] line-clamp-1">
                                 {ev.location !== '-' ? `${ev.location} · ` : ''}
                                 {ev.relatedArtist}
                               </p>
@@ -2036,7 +2064,7 @@ export function ScheduleSection({
                       <h3 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                         {selectedEvent.title}
                       </h3>
-                      <p className="text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                         {selectedEvent.description}
                       </p>
                     </div>

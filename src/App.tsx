@@ -180,6 +180,11 @@ const ExtensionHubPage = lazyWithRetry(() =>
     default: m.ExtensionHubPage,
   }))
 );
+const EditorialBlogPage = lazyWithRetry(() =>
+  import('./components/editorial/EditorialBlogPage').then((m) => ({
+    default: m.EditorialBlogPage,
+  }))
+);
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { MemberAuthProvider } from './context/MemberAuthContext';
@@ -405,6 +410,10 @@ function AppContent() {
   const [pathname, setPathname] = useState<string>(() =>
     normalizePath(window.location.pathname)
   );
+  const [articleQueryId, setArticleQueryId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return new URLSearchParams(window.location.search).get('article');
+  });
   const [isDark, setIsDark] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [cmsVersion, setCmsVersion] = useState(0);
@@ -679,6 +688,7 @@ function AppContent() {
 
     const knownStaticOrPrefix =
       pathname === '/' ||
+      pathname === '/blog' ||
       pathname === '/about' ||
       pathname === '/contact' ||
       pathname === '/terms' ||
@@ -711,16 +721,23 @@ function AppContent() {
 
     const isUnknownRoute = !knownStaticOrPrefix && !routeNewsMatch && !routeScheduleMatch;
 
+    const blogQueryArticle =
+      pathname === '/blog' && articleQueryId
+        ? news.find((n) => n.id === articleQueryId || n.slug === articleQueryId) ?? null
+        : null;
+
     const seoMeta =
-      activeArticle && (pathname === '/news' || pathname.startsWith('/news/'))
-        ? buildNewsItemSeoMeta(activeArticle)
-        : routeNewsMatch
-          ? buildNewsItemSeoMeta(routeNewsMatch)
-          : activeEvent && (pathname === '/schedule' || pathname.startsWith('/schedule/'))
-            ? buildScheduleItemSeoMeta(activeEvent)
-            : routeScheduleMatch
-              ? buildScheduleItemSeoMeta(routeScheduleMatch)
-              : getRouteSeoMeta(pathname, isUnknownRoute);
+      blogQueryArticle
+        ? buildNewsItemSeoMeta(blogQueryArticle)
+        : activeArticle && (pathname === '/news' || pathname.startsWith('/news/'))
+          ? buildNewsItemSeoMeta(activeArticle)
+          : routeNewsMatch
+            ? buildNewsItemSeoMeta(routeNewsMatch)
+            : activeEvent && (pathname === '/schedule' || pathname.startsWith('/schedule/'))
+              ? buildScheduleItemSeoMeta(activeEvent)
+              : routeScheduleMatch
+                ? buildScheduleItemSeoMeta(routeScheduleMatch)
+                : getRouteSeoMeta(pathname, isUnknownRoute);
 
     document.title = seoMeta.title;
 
@@ -781,7 +798,7 @@ function AppContent() {
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.href = canonicalUrl;
-  }, [pathname, activeArticle, activeEvent, news, schedules]);
+  }, [pathname, articleQueryId, activeArticle, activeEvent, news, schedules]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -795,6 +812,7 @@ function AppContent() {
   useEffect(() => {
     const onPopState = () => {
       setPathname(normalizePath(window.location.pathname));
+      setArticleQueryId(new URLSearchParams(window.location.search).get('article'));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -888,10 +906,10 @@ function AppContent() {
         return;
       }
 
-      const queryItemId = targetSearchRaw
-        ? new URLSearchParams(targetSearchRaw).get('item') || undefined
-        : undefined;
+      const queryParams = targetSearchRaw ? new URLSearchParams(targetSearchRaw) : null;
+      const queryItemId = queryParams?.get('item') || undefined;
       const effectiveItemId = targetItemId || queryItemId;
+      const nextArticleQueryId = queryParams?.get('article') || null;
 
       const browserPath = toBrowserHistoryPath(normalized);
       const nextUrlWithQuery = targetSearchRaw ? `${browserPath}?${targetSearchRaw}` : browserPath;
@@ -900,8 +918,9 @@ function AppContent() {
       if (`${window.location.pathname}${window.location.search}` !== nextUrlWithQuery) {
         window.history.pushState({}, '', nextUrlWithQuery);
       }
+      setArticleQueryId(nextArticleQueryId);
       setPathname((prev) => (prev === normalized ? prev : normalized));
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
 
       if (effectiveItemId) {
         const matchedNews = news.find((n) => n.id === effectiveItemId);
@@ -914,6 +933,17 @@ function AppContent() {
     },
     [news, schedules, works]
   );
+
+  const handleSelectBlogArticleId = useCallback((nextId: string | null) => {
+    setArticleQueryId(nextId);
+    const browserPath = toBrowserHistoryPath('/blog');
+    const nextUrl = nextId ? `${browserPath}?article=${encodeURIComponent(nextId)}` : browserPath;
+    hasNavigatedRef.current = true;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.pushState({}, '', nextUrl);
+    }
+    setPathname('/blog');
+  }, []);
 
   const handleToggleTheme = useCallback(() => setIsDark((prev) => !prev), []);
   const handleNavigateHome = useCallback(() => navigateTo('/'), [navigateTo]);
@@ -954,7 +984,7 @@ function AppContent() {
         navigateTo('/admin');
         return;
       }
-      if (pathname.startsWith('/admin')) return;
+      if (pathname.startsWith('/admin') || pathname === '/blog') return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsSearchOpen(true);
@@ -1160,8 +1190,11 @@ function AppContent() {
       );
     }
 
+    const hasVisibleHero =
+      homepage.heroBanners.length > 0 && homepage.sections.some((s) => s.id === 'hero');
+
     return (
-      <>
+      <div className={hasVisibleHero ? undefined : 'pt-20 sm:pt-28'}>
         {homepage.sections.map((section) => {
           switch (section.id) {
             case 'hero':
@@ -1240,7 +1273,7 @@ function AppContent() {
               return null;
           }
         })}
-      </>
+      </div>
     );
   };
 
@@ -1280,6 +1313,23 @@ function AppContent() {
         <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#0D0C12]" />}>
           <FeatureMaintenancePage />
         </Suspense>
+      ) : pathname === '/blog' ? (
+        <>
+          <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF]" />}>
+            <RouteErrorBoundary resetKey={`${pathname}-${articleQueryId || ''}`} onResetHome={handleNavigateHome}>
+              <EditorialBlogPage
+                articles={news}
+                articleId={articleQueryId}
+                onSelectArticleId={handleSelectBlogArticleId}
+                onNavigateMainSite={handleNavigateHome}
+                onOpenAdmin={handleNavigateAdmin}
+              />
+            </RouteErrorBoundary>
+          </Suspense>
+          <Suspense fallback={null}>
+            <CookieConsentBanner onNavigate={(path) => navigateTo(path)} />
+          </Suspense>
+        </>
       ) : (
         <div className="relative min-h-screen bg-[#FFFFFF] dark:bg-[#0D0C12] text-[#22212A] dark:text-[#F4F3F8] flex flex-col">
           <DiceBackgroundDecor />
@@ -1306,9 +1356,9 @@ function AppContent() {
               <RouteErrorBoundary resetKey={pathname} onResetHome={handleNavigateHome}>
                 <motion.div
                   key={pathname}
-                  initial={hasNavigatedRef.current ? { opacity: 0.72, y: 4 } : false}
+                  initial={hasNavigatedRef.current ? { opacity: 0, y: 8 } : false}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {renderPublicPage()}
                 </motion.div>

@@ -15,7 +15,7 @@
   --pfd-bg: #FFFFFF;
   --pfd-bg-secondary: #F7F7FA;
   --pfd-text-primary: #22212A;
-  --pfd-text-secondary: #777584;
+  --pfd-text-secondary: #5B576C;
   --pfd-border: #E6E3EF;
 }
 
@@ -27,7 +27,7 @@
   --pfd-bg: #0D0C12;
   --pfd-bg-secondary: #15131E;
   --pfd-text-primary: #F4F3F8;
-  --pfd-text-secondary: #A19DB2;
+  --pfd-text-secondary: #B4AFC9;
   --pfd-border: #282438;
 }
 
@@ -39,6 +39,11 @@
     font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
     font-weight: 700;
     letter-spacing: -0.015em;
+  }
+
+  p,
+  li {
+    line-height: 1.72;
   }
 }
 
@@ -55,6 +60,8 @@ body {
   background-color: var(--pfd-bg);
   color: var(--pfd-text-primary);
   font-family: "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -702,5 +709,118 @@ body {
 
 .galaxy-page-enter {
   animation: galaxyPageEnter 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Smooth tactile press/click animation across interactive controls site-wide */
+button,
+[role="button"],
+a {
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  transform: scale(0.98);
+}
+
+/* Dedicated Editorial Blog & Archive Theme Scope (/blog) */
+.pfd-blog-theme {
+  font-family: "Prompt", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+  background-color: #FFFFFF;
+  color: #111111;
+}
+
+.pfd-blog-theme h1,
+.pfd-blog-theme h2,
+.pfd-blog-theme h3,
+.pfd-blog-theme h4 {
+  font-family: "Prompt", "IBM Plex Sans Thai", ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-condensed-italic {
+  font-family: "Barlow Condensed", "Prompt", sans-serif;
+  font-style: italic;
+  font-weight: 800;
+}
+
+/* Multi-line center-expanding title underline + subtle zoom for content blocks (hover on pointer, 1st tap on touch). Excluded from header/nav. */
+[data-pfd-block] .pfd-card-title {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 50% 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  padding-bottom: 2px;
+  transition: background-size 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-pfd-block] .pfd-card-image {
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-pfd-block]:hover .pfd-card-title {
+    background-size: 100% 1.5px;
+  }
+  [data-pfd-block]:hover .pfd-card-image {
+    transform: scale(1.035);
+  }
+}
+
+[data-pfd-block]:focus-visible .pfd-card-title,
+[data-pfd-block][data-touch-armed="true"] .pfd-card-title {
+  background-size: 100% 1.5px;
+}
+
+[data-pfd-block][data-touch-armed="true"] .pfd-card-image {
+  transform: scale(1.035);
+}
+
+[data-pfd-block][data-touch-armed="true"] {
+  outline: 1.5px solid rgba(124, 58, 237, 0.45);
+  outline-offset: 2px;
+}
+
+@keyframes pfdStarRotateSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pfdStarRotateReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.pfd-star-cw {
+  animation: pfdStarRotateSlow 16s linear infinite;
+}
+
+.pfd-star-ccw {
+  animation: pfdStarRotateReverse 18s linear infinite;
+}
+
+@keyframes pfdMouseScroll {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 0.3;
+  }
+}
+
+.pfd-mouse-dot {
+  animation: pfdMouseScroll 1.8s ease-in-out infinite;
 }
 

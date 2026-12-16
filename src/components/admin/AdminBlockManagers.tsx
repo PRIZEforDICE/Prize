@@ -78,10 +78,10 @@ import {
 } from './AdminSaveControls';
 
 const inputCls =
-  'h-9 px-3 rounded-lg bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs font-normal text-[#22212A] dark:text-[#F4F3F8] placeholder:font-light placeholder:text-[#A39EB5] dark:placeholder:text-[#625C78] focus:outline-none focus:border-[#6D4AFF] w-full';
+  'h-10 px-3.5 rounded-xl bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs sm:text-[13px] font-normal text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#9892AC] dark:placeholder:text-[#6D6785] focus:outline-none focus:border-[#6D4AFF] w-full';
 const textareaCls =
-  'p-3 rounded-lg bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs font-normal text-[#22212A] dark:text-[#F4F3F8] placeholder:font-light placeholder:text-[#A39EB5] dark:placeholder:text-[#625C78] focus:outline-none focus:border-[#6D4AFF] w-full';
-const labelCls = 'block text-[11px] font-medium text-[#6F6B7E] dark:text-[#A19DB2] mb-1';
+  'p-3.5 rounded-xl bg-white dark:bg-[#0F0E15] border border-[#E6E3EF] dark:border-[#282438] text-xs sm:text-[13px] font-normal leading-relaxed text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#9892AC] dark:placeholder:text-[#6D6785] focus:outline-none focus:border-[#6D4AFF] w-full';
+const labelCls = 'block text-xs font-medium text-[#524D66] dark:text-[#B8B2CC] mb-1.5';
 
 function mergeVisibleReorder<T extends { id: string }>(
   fullList: T[],
@@ -110,10 +110,10 @@ function ManagerHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E6E3EF] dark:border-[#262236]">
+    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EFEBF7] dark:border-[#262236]">
       <div>
-        <h2 className="text-base font-semibold text-[#22212A] dark:text-[#F4F3F8]">{title}</h2>
-        <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">{subtitle}</p>
+        <h2 className="text-base sm:text-lg font-semibold text-[#22212A] dark:text-[#F4F3F8]">{title}</h2>
+        <p className="text-xs sm:text-sm text-[#5D5870] dark:text-[#B0AAC4] mt-0.5 leading-relaxed">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -133,9 +133,9 @@ function AddToggleButton({
     <button
       type="button"
       onClick={onToggle}
-      className={`h-9 px-3.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+      className={`h-9 px-4 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
         open
-          ? 'border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#14121C] text-[#777584] dark:text-[#A19DB2] hover:border-[#6D4AFF]'
+          ? 'border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#14121C] text-[#5D5870] dark:text-[#B0AAC4] hover:border-[#6D4AFF]'
           : 'bg-[#6D4AFF] hover:bg-[#5734E6] text-white'
       }`}
     >
@@ -175,7 +175,7 @@ function DraggableRow<T>({
       >
         <GripVertical className="w-4 h-4" />
       </div>
-      <div className="flex-1 min-w-0 p-3.5 sm:p-4">{children}</div>
+      <div className="flex-1 min-w-0 p-4 sm:p-5">{children}</div>
     </Reorder.Item>
   );
 }

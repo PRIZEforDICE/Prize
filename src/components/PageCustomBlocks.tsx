@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { lookupUiTranslation } from '../data/uiTranslations';
 import { lookupCmsCustomTranslation } from '../services/cmsStore';
 import { contentRepository } from '../services/contentRepository';
@@ -53,6 +54,7 @@ export function PageCustomBlocks({
   className?: string;
 }) {
   const { lang } = useLanguage();
+  const { isArmed, handleBlockAction, handleExternalLinkAction } = useTouchBlockPreview(pageKey);
   const settings = contentRepository.getSiteSettings();
   const blocks = (settings.customBlocks ?? [])
     .filter((b) => b.pageKey === pageKey && b.isVisible)
@@ -72,15 +74,37 @@ export function PageCustomBlocks({
           const displayBody = block.body ? pickTranslated(block.body, lang) : '';
           const displayCta = block.ctaLabel ? pickTranslated(block.ctaLabel, lang) : '';
 
+          const triggerAction = () => {
+            if (!hasSafeCta || !block.ctaUrl) return;
+            if (isExternal) {
+              const a = document.createElement('a');
+              a.href = block.ctaUrl;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.click();
+            } else {
+              onNavigate?.(block.ctaUrl);
+            }
+          };
+
           return (
             <motion.article
               key={block.id}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: idx * 0.04 }}
-              className={`relative overflow-hidden rounded-3xl border border-[#E6E3EF] dark:border-[#2C2645] bg-white/95 dark:bg-[#15131E]/95 p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(73,48,168,0.18)] flex flex-col justify-between gap-4 ${
-                blocks.length === 1 ? 'md:col-span-2' : ''
-              }`}
+              data-pfd-block={hasSafeCta ? `custom-block-${block.id}` : undefined}
+              data-touch-armed={
+                hasSafeCta && isArmed(`custom-block-${block.id}`) ? 'true' : undefined
+              }
+              onClick={
+                hasSafeCta
+                  ? (e) => handleBlockAction(`custom-block-${block.id}`, triggerAction, e)
+                  : undefined
+              }
+              className={`group relative overflow-hidden rounded-3xl border border-[#E6E3EF] dark:border-[#2C2645] bg-white/95 dark:bg-[#15131E]/95 p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(73,48,168,0.18)] flex flex-col justify-between gap-4 ${
+                hasSafeCta ? 'cursor-pointer hover:border-[#6D4AFF]/60 transition-colors' : ''
+              } ${blocks.length === 1 ? 'md:col-span-2' : ''}`}
             >
               <span
                 aria-hidden="true"
@@ -106,13 +130,13 @@ export function PageCustomBlocks({
                 )}
 
                 {displayTitle && (
-                  <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
-                    {displayTitle}
+                  <h3 className="text-base sm:text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                    <span className={hasSafeCta ? 'pfd-card-title' : ''}>{displayTitle}</span>
                   </h3>
                 )}
 
                 {displayBody && (
-                  <p className="text-xs sm:text-sm text-[#5F5B70] dark:text-[#B5B0C9] leading-relaxed whitespace-pre-line">
+                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] whitespace-pre-line">
                     {displayBody}
                   </p>
                 )}
@@ -125,6 +149,10 @@ export function PageCustomBlocks({
                       href={block.ctaUrl}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleExternalLinkAction(`custom-block-${block.id}`, e);
+                      }}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF] dark:bg-[#261E42] hover:bg-[#E2D8FF] dark:hover:bg-[#312659] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors"
                     >
                       <span>{displayCta}</span>
@@ -133,7 +161,14 @@ export function PageCustomBlocks({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onNavigate?.(block.ctaUrl!)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleBlockAction(
+                          `custom-block-${block.id}`,
+                          () => onNavigate?.(block.ctaUrl!),
+                          e
+                        );
+                      }}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EFEAFF] dark:bg-[#261E42] hover:bg-[#E2D8FF] dark:hover:bg-[#312659] text-xs font-semibold text-[#4930A8] dark:text-[#EFEAFF] transition-colors cursor-pointer"
                     >
                       <span>{displayCta}</span>

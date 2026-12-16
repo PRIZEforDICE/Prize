@@ -189,6 +189,31 @@ const UI_PHRASEBOOK: MultiLangRow[] = [
   },
   { th: 'คู่มือสำคัญที่ควรรู้', en: 'Essential Quick Guides', zh: '重要使用指南', ja: '基本ガイド', ko: '필수 이용 가이드', id: 'Panduan Penting', vi: 'Hướng dẫn cần thiết', ms: 'Panduan Penting' },
   { th: 'คำแนะนำสำคัญในการใช้งาน', en: 'Essential Usage Tips', zh: '重要使用提示', ja: 'ご利用上のヒント', ko: '주요 이용 팁', id: 'Tips Penggunaan Penting', vi: 'Lưu ý sử dụng quan trọng', ms: 'Petua Penggunaan Penting' },
+  { th: 'สถานะเว็บไซต์', en: 'System Status', zh: '系统状态', ja: 'システム状況', ko: '시스템 상태', id: 'Status Sistem', vi: 'Trạng thái hệ thống', ms: 'Status Sistem' },
+  { th: 'สถานะเว็บ', en: 'System Status', zh: '系统状态', ja: 'システム状況', ko: '시스템 상태', id: 'Status Sistem', vi: 'Trạng thái hệ thống', ms: 'Status Sistem' },
+  { th: 'เกี่ยวกับเว็บ', en: 'About', zh: '关于网站', ja: 'このサイトについて', ko: '웹사이트 소개', id: 'Tentang', vi: 'Giới thiệu', ms: 'Mengenai' },
+  { th: 'เกี่ยวกับเว็บไซต์', en: 'About PRIZE FOR DICE', zh: '关于 PRIZE FOR DICE', ja: 'PRIZE FOR DICE について', ko: 'PRIZE FOR DICE 소개', id: 'Tentang PRIZE FOR DICE', vi: 'Về PRIZE FOR DICE', ms: 'Mengenai PRIZE FOR DICE' },
+  { th: 'ติดต่อเรา', en: 'Contact', zh: '联系我们', ja: 'お問い合わせ', ko: '문의하기', id: 'Kontak', vi: 'Liên hệ', ms: 'Hubungi Kami' },
+  { th: 'ข้อจำกัดความรับผิดชอบ', en: 'Disclaimer', zh: '免责声明', ja: '免責事項', ko: '면책 조항', id: 'Penafian', vi: 'Tuyên bố miễn trừ trách nhiệm', ms: 'Penafian' },
+  { th: 'นโยบายลิขสิทธิ์', en: 'Copyright Policy', zh: '版权政策', ja: '著作権ポリシー', ko: '저작권 정책', id: 'Kebijakan Hak Cipta', vi: 'Chính sách bản quyền', ms: 'Dasar Hak Cipta' },
+  { th: 'วันนี้ยังไม่มีตารางงาน', en: 'No events scheduled for today', zh: '今天暂无行程安排', ja: '本日のスケジュールはありません', ko: '오늘 예정된 일정이 없습니다', id: 'Tidak ada jadwal acara hari ini', vi: 'Hôm nay không có lịch trình nào', ms: 'Tiada acara dijadualkan hari ini' },
+  { th: 'ไม่มีตารางงานวันนี้', en: '0 events today', zh: '今日暂无日程', ja: '本日の予定 0件', ko: '오늘 일정 0건', id: '0 acara hari ini', vi: '0 sự kiện hôm nay', ms: '0 acara hari ini' },
+  { th: 'เปิดปฏิทินตารางงานทั้งหมด', en: 'Browse Full Calendar', zh: '浏览完整日程日历', ja: 'フルカレンダーを見る', ko: '전체 캘린더 보기', id: 'Buka Kalendar Lengkap', vi: 'Xem toàn bộ lịch trình', ms: 'Lihat Kalendar Penuh' },
+  { th: 'ดู All Song & Album →', en: 'All Song & Album →', zh: '查看全部歌曲与专辑 →', ja: 'すべての楽曲・アルバム →', ko: '전체 곡 및 앨범 →', id: 'Semua Lagu & Album →', vi: 'Tất cả bài hát & Album →', ms: 'Semua Lagu & Album →' },
+  { th: 'รายละเอียด', en: 'Details', zh: '详情', ja: '詳細', ko: '상세 보기', id: 'Rincian', vi: 'Chi tiết', ms: 'Butiran' },
+  { th: 'ลิงก์ประกาศทางการ', en: 'Official Link', zh: '官方链接', ja: '公式リンク', ko: '공식 링크', id: 'Tautan Resmi', vi: 'Liên kết chính thức', ms: 'Pautan Rasmi' },
+  { th: 'ช่องทางรับชมออนไลน์', en: 'Watch Online', zh: '在线观看', ja: 'オンライン視聴', ko: '온라인 시청', id: 'Tonton Online', vi: 'Xem trực tuyến', ms: 'Tonton Dalam Talian' },
+  { th: 'จองบัตร / ลงทะเบียนร่วมงาน', en: 'Tickets / Registration', zh: '购票 / 活动报名', ja: 'チケット・参加登録', ko: '티켓 / 참여 신청', id: 'Tiket / Pendaftaran', vi: 'Vé / Đăng ký tham gia', ms: 'Tiket / Pendaftaran' },
+  { th: 'วันและเวลา', en: 'Date & Time', zh: '日期与时间', ja: '日時', ko: '일시', id: 'Tanggal & Waktu', vi: 'Ngày & Giờ', ms: 'Tarikh & Masa' },
+  { th: 'สถานที่ / ช่องทางรับชม', en: 'Venue / Channel', zh: '地点 / 观看渠道', ja: '会場 / 配信チャンネル', ko: '장소 / 시청 채널', id: 'Lokasi / Saluran', vi: 'Địa điểm / Kênh xem', ms: 'Lokasi / Saluran' },
+  { th: 'ศิลปินที่เข้าร่วม', en: 'Participating Artist / Members', zh: '参与艺人 / 成员', ja: '出演アーティスト・メンバー', ko: '참여 아티스트 / 멤버', id: 'Artis / Anggota yang Hadir', vi: 'Nghệ sĩ / Thành viên tham gia', ms: 'Artis / Ahli Terlibat' },
+  { th: 'ทำเนียบบ้านแฟนเบส DICE', en: 'DICE Fanbase Directory', zh: 'DICE 粉丝站汇总目录', ja: 'DICE ファンベース一覧', ko: 'DICE 팬베이스 디렉토리', id: 'Direktori Fanbase DICE', vi: 'Danh bạ Fanbase DICE', ms: 'Direktori Fanbase DICE' },
+  { th: 'บ้านแฟนเบสสมาชิกทั้ง 10 คน', en: 'DICE Member Fanbases', zh: '10 位成员粉丝站', ja: 'メンバー別ファンベース (10名)', ko: '멤버별 팬베이스 (10인)', id: 'Fanbase Anggota DICE', vi: 'Fanbase 10 thành viên DICE', ms: 'Fanbase Ahli DICE' },
+  { th: 'ดูผลบนหน้าเว็บ', en: 'View Live Website', zh: '查看网站前台', ja: '公開サイトを見る', ko: '라이브 웹사이트 보기', id: 'Lihat Situs Web', vi: 'Xem trang web', ms: 'Lihat Laman Web' },
+  { th: 'กลับหน้าภาพรวม', en: 'Back to Overview', zh: '返回概览', ja: '概要に戻る', ko: '개요로 돌아가기', id: 'Kembali ke Ringkasan', vi: 'Quay lại tổng quan', ms: 'Kembali ke Gambaran Keseluruhan' },
+  { th: 'ภาพรวมแอดมิน', en: 'Admin Overview', zh: '后台概览', ja: '管理概要', ko: '관리자 개요', id: 'Ringkasan Admin', vi: 'Tổng quan Quản trị', ms: 'Gambaran Admin' },
+  { th: 'บันทึกแล้ว', en: 'Saved', zh: '已保存', ja: '保存済み', ko: '저장됨', id: 'Tersimpan', vi: 'Đã lưu', ms: 'Disimpan' },
+  { th: 'กำลังโหลด...', en: 'Loading...', zh: '加载中...', ja: '読み込み中...', ko: '불러오는 중...', id: 'Memuat...', vi: 'Đang tải...', ms: 'Sedang memuat...' },
 ];
 
 const LOOKUP_MAPS: Record<SupportedTargetLang, Map<string, string>> = {
@@ -301,6 +326,58 @@ export function lookupUiTranslation(text: string, targetLang: string): string | 
       id: `Semua ${num} Anggota DICE`,
       vi: `Tất cả ${num} thành viên DICE`,
       ms: `Semua ${num} Ahli DICE`,
+    };
+    return tpl[normalizedLang];
+  }
+
+  // Handle "มี N งานในวันนี้" / "N scheduled today"
+  const todayEventsMatch = trimmed.match(/^(?:มี\s+(\d+)\s+งานในวันนี้|(\d+)\s+scheduled today)$/);
+  if (todayEventsMatch) {
+    const num = todayEventsMatch[1] || todayEventsMatch[2];
+    const tpl: Record<SupportedTargetLang, string> = {
+      en: `${num} scheduled today`,
+      zh: `今日共有 ${num} 项行程`,
+      ja: `本日の予定 ${num}件`,
+      ko: `오늘 일정 ${num}건`,
+      id: `${num} jadwal hari ini`,
+      vi: `${num} lịch trình hôm nay`,
+      ms: `${num} acara hari ini`,
+    };
+    return tpl[normalizedLang];
+  }
+
+  // Handle "ดูปฏิทินตารางงานเต็ม (N งานเดือนนี้)" / "Open Full Calendar (N This Month)"
+  const fullCalMatch = trimmed.match(
+    /^(?:ดูปฏิทินตารางงานเต็ม\s*\((\d+)\s+งานเดือนนี้\)|Open Full Calendar\s*\((\d+)\s+This Month\))$/
+  );
+  if (fullCalMatch) {
+    const num = fullCalMatch[1] || fullCalMatch[2];
+    const tpl: Record<SupportedTargetLang, string> = {
+      en: `Open Full Calendar (${num} This Month)`,
+      zh: `打开完整日程日历 (本月 ${num} 项)`,
+      ja: `フルカレンダーを開く (今月 ${num}件)`,
+      ko: `전체 캘린더 열기 (이번 달 ${num}건)`,
+      id: `Buka Kalendar Penuh (${num} Bulan Ini)`,
+      vi: `Mở lịch đầy đủ (${num} trong tháng)`,
+      ms: `Buka Kalendar Penuh (${num} Bulan Ini)`,
+    };
+    return tpl[normalizedLang];
+  }
+
+  // Handle "เข้าดูข้อมูลศิลปินวง DICE ครบทั้ง N คนแบบเต็ม"
+  const fullMembersMatch = trimmed.match(
+    /^(?:เข้าดูข้อมูลศิลปินวง DICE ครบทั้ง\s+(\d+)\s+คนแบบเต็ม|Explore Full Profiles of All\s+(\d+)\s+Members)$/
+  );
+  if (fullMembersMatch) {
+    const num = fullMembersMatch[1] || fullMembersMatch[2];
+    const tpl: Record<SupportedTargetLang, string> = {
+      en: `Explore Full Profiles of All ${num} Members`,
+      zh: `查看 DICE 全部 ${num} 位成员完整档案`,
+      ja: `DICE 全${num}メンバーの詳細プロフィールを見る`,
+      ko: `DICE 멤버 ${num}명 전체 프로필 보기`,
+      id: `Lihat Profil Lengkap Semua ${num} Anggota`,
+      vi: `Xem hồ sơ đầy đủ của ${num} thành viên`,
+      ms: `Lihat Profil Penuh Semua ${num} Ahli`,
     };
     return tpl[normalizedLang];
   }

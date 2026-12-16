@@ -545,7 +545,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
           </button>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs text-[#6B677B] dark:text-[#A49FB8]">
+            <div className="flex items-center gap-1.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
               <span className="font-medium">{isEn ? entry.subtitleEn : entry.subtitleTh}</span>
               {entry.unit && (
                 <>
@@ -629,7 +629,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#181620] dark:text-[#F4F3F8] [text-wrap:balance]">
             {isEn ? 'DICE Fanbase Directory' : 'ทำเนียบบ้านแฟนเบส DICE'}
           </h1>
-          <p className="text-sm sm:text-base text-[#59556C] dark:text-[#C5C0D8]">
+          <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
             {isEn
               ? 'Official fanbases for all 10 DICE members, Thai fan support teams, and international fanbases.'
               : 'รวมช่องทางติดตามบ้านแฟนเบสสมาชิกทั้ง 10 คน ทีมซัพพอร์ตในไทย และบ้านแฟนเบสต่างประเทศ'}
@@ -671,7 +671,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
 
         {/* Simple Footer Actions */}
         <section className="pt-4 border-t border-[#ECE8F4] dark:border-[#241F36] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-xs sm:text-sm text-[#59556C] dark:text-[#C5C0D8]">
+          <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
             {isEn
               ? 'Want to add or update a fanbase link? Contact our team anytime.'
               : 'ต้องการเพิ่มหรืออัปเดตข้อมูลบ้านแฟนเบส สามารถแจ้งทีมงานได้เลยครับ'}
@@ -717,7 +717,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
                 <p className="text-sm font-bold text-[#181620] dark:text-[#F4F3F8] truncate">
                   {selectedEntry.fanbaseName}
                 </p>
-                <p className="text-xs text-[#6B677B] dark:text-[#A49FB8]">
+                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   {isEn ? selectedEntry.subtitleEn : selectedEntry.subtitleTh}
                   {selectedEntry.unit ? ` · ${selectedEntry.unit}` : ''}
                 </p>
@@ -726,7 +726,7 @@ export function FanbasePage({ onNavigate }: FanbasePageProps) {
                 type="button"
                 onClick={() => setSelectedEntry(null)}
                 aria-label={isEn ? 'Close preview' : 'ปิดหน้าต่าง'}
-                className="p-2 rounded-lg text-[#6B677B] hover:text-[#181620] dark:hover:text-white cursor-pointer"
+                className="p-2 rounded-lg text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#181620] dark:hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

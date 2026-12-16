@@ -51,7 +51,7 @@ export async function requestAutoTranslateBatch(
   if (unique.length === 0) return {};
 
   const out: Record<string, string> = {};
-  const CHUNK = 25;
+  const CHUNK = 40;
   for (let i = 0; i < unique.length; i += CHUNK) {
     const batch = unique.slice(i, i + CHUNK);
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -144,20 +144,20 @@ export function AdminMultiLangBar({
   const normalizedSources = (sourceTexts ?? []).map((s) => s.trim()).filter(Boolean);
 
   return (
-    <div className="rounded-xl border border-[#DFD6FF] dark:border-[#342A5B] bg-[#FAF8FF] dark:bg-[#171326] p-3.5 space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#4930A8] dark:text-[#DFD5FF]">
+    <div className="rounded-xl border border-[#DFD6FF] dark:border-[#342A5B] bg-[#FAF8FF] dark:bg-[#171326] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#4930A8] dark:text-[#DFD5FF]">
           <Languages className="w-4 h-4 text-[#6D4AFF]" />
           <span>เลือกภาษาที่ต้องการกรอก / แก้ไขข้อมูล (8 ภาษา)</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           {onAutoTranslateAll && (
             <button
               type="button"
               disabled={isTranslating || normalizedSources.length === 0}
               onClick={() => void onAutoTranslateAll()}
-              className="h-8 px-3 rounded-lg bg-[#4930A8] hover:bg-[#3A248A] disabled:opacity-50 text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-[#4930A8] hover:bg-[#3A248A] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {isTranslating && translateProgress ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -175,7 +175,7 @@ export function AdminMultiLangBar({
               type="button"
               disabled={isTranslating || normalizedSources.length === 0}
               onClick={() => void onAutoTranslate()}
-              className="h-8 px-3 rounded-lg bg-[#6D4AFF] hover:bg-[#5734E6] disabled:opacity-50 text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3.5 rounded-lg bg-[#6D4AFF] hover:bg-[#5734E6] disabled:opacity-50 text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {isTranslating && !translateProgress ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -190,7 +190,7 @@ export function AdminMultiLangBar({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" data-no-translate>
+      <div className="flex flex-wrap gap-2" data-no-translate>
         {LANGUAGE_OPTIONS.map((opt) => {
           const isActive = activeLang === opt.code;
           let filledCount = 0;
@@ -204,17 +204,17 @@ export function AdminMultiLangBar({
               key={opt.code}
               type="button"
               onClick={() => onChangeLang(opt.code)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isActive
                   ? 'bg-[#6D4AFF] border-[#6D4AFF] text-white shadow-xs'
-                  : 'bg-white dark:bg-[#100E18] border-[#E6E3EF] dark:border-[#2C2645] text-[#5F5B70] dark:text-[#C4BED9] hover:border-[#6D4AFF]'
+                  : 'bg-white dark:bg-[#100E18] border-[#E6E3EF] dark:border-[#2C2645] text-[#4F4A62] dark:text-[#CAC4DE] hover:border-[#6D4AFF]'
               }`}
             >
               <span className="font-mono font-semibold">{opt.shortLabel}</span>
               <span>{opt.code === 'th' ? 'ไทย (ต้นฉบับ)' : opt.label}</span>
               {opt.code !== 'th' && filledCount > 0 && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-semibold ${
+                  className={`px-1.5 py-0.2 rounded-full text-[11px] font-semibold tabular-nums ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : 'bg-[#EFEAFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C5B6FF]'
@@ -228,7 +228,7 @@ export function AdminMultiLangBar({
         })}
       </div>
 
-      <p className="text-[11px] font-light text-[#6F6B7E] dark:text-[#A19DB2]">
+      <p className="text-xs text-[#5D5870] dark:text-[#B0AAC4] leading-relaxed">
         {helperText ||
           (activeLang === 'th'
             ? 'โหมดภาษาไทย (ต้นฉบับ): กรอกข้อความหลักของระบบก่อน แล้วสลับแท็บภาษาด้านบนเพื่อคีย์คำแปลแต่ละภาษาได้ทันที'

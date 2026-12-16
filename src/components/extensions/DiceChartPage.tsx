@@ -410,7 +410,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
         <header className="space-y-3 pb-1">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#6E6B7B] dark:text-[#A19DB2]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                 <DiceMark className="w-4 h-4 shrink-0" pips={1} colorful />
                 <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                   PRIZE FOR DICE
@@ -423,7 +423,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                 DICE CHART
               </h1>
 
-              <p className="text-xs sm:text-sm text-[#5E5B6C] dark:text-[#A19DB2]">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn
                   ? 'Real chart rankings in Thailand · Updated '
                   : 'อันดับชาร์ตเพลงจริงในไทย · อัปเดตล่าสุด '}
@@ -463,7 +463,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                   >
                     <span className="text-[#6D4AFF] dark:text-[#B9A7FF]">#{item.entry.rank}</span>
                     <span>{item.entry.title}</span>
-                    <span className="text-xs font-normal text-[#777584] dark:text-[#9893AB]">
+                    <span className="text-xs font-normal text-[#5B576C] dark:text-[#B4AFC9]">
                       ({item.feedShortLabel})
                     </span>
                   </button>
@@ -494,7 +494,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
             <h2 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
               {isEn ? 'No Chart Data Available Yet' : 'ยังไม่มีข้อมูลชาร์ตจริงในขณะนี้'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.7]">
               {isEn
                 ? 'Tap Refresh above to fetch the latest Spotify & YouTube Thailand charts.'
                 : 'กดปุ่มรีเฟรชด้านบนเพื่อดึงชาร์ตจริงล่าสุดจาก Spotify และ YouTube'}
@@ -523,7 +523,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                       className={`min-h-[44px] sm:min-h-[36px] px-2.5 sm:px-3.5 py-1.5 rounded-lg transition-all cursor-pointer flex items-center justify-center sm:justify-start gap-2 ${
                         isSelected
                           ? 'bg-white dark:bg-[#2C2542] text-[#22212A] dark:text-[#F4F3F8] shadow-xs'
-                          : 'text-[#6E6B7B] dark:text-[#A19DB2] hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
+                          : 'text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#22212A] dark:hover:text-[#F4F3F8]'
                       }`}
                     >
                       <FeedPlatformIcon feed={feed} />
@@ -604,7 +604,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                     {activeFeed.title}
                   </h2>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                   <span>
                     {activeMeta.timeframeLabel}
                     {activeFeed.chartDate
@@ -709,11 +709,11 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                               </span>
                             )}
                           </a>
-                          <p className="text-xs text-[#6E6B7B] dark:text-[#A19DB2] truncate mt-0.5">
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate mt-0.5">
                             {entry.artist}
                           </p>
                           {(entry.peakRank || entry.daysOnChart || entry.totalValue) && (
-                            <p className="text-[11px] text-[#777584] dark:text-[#9893AB] tabular-nums mt-0.5 truncate">
+                            <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] tabular-nums mt-0.5 truncate">
                               {entry.peakRank ? `Peak #${entry.peakRank}` : ''}
                               {entry.peakRank && entry.daysOnChart ? ' · ' : ''}
                               {entry.daysOnChart
@@ -783,7 +783,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-[#ECE9F4] dark:border-[#262235] text-xs font-semibold text-[#777584] dark:text-[#9893AB]">
+                        <tr className="border-b border-[#ECE9F4] dark:border-[#262235] text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                           <th className="py-3 pl-6 pr-2 w-16 text-center">
                             {isEn ? 'Pos' : 'อันดับ'}
                           </th>
@@ -843,12 +843,12 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                               />
                             </td>
                             {hasPeakCol && (
-                              <td className="py-3 px-2 text-center text-xs font-medium text-[#777584] dark:text-[#9893AB] tabular-nums">
+                              <td className="py-3 px-2 text-center text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                                 {entry.peakRank ? `#${entry.peakRank}` : '—'}
                               </td>
                             )}
                             {hasDaysCol && (
-                              <td className="py-3 px-2 text-center text-xs text-[#777584] dark:text-[#9893AB] tabular-nums">
+                              <td className="py-3 px-2 text-center text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                                 {entry.daysOnChart ?? '—'}
                               </td>
                             )}
@@ -879,7 +879,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
                                       </span>
                                     )}
                                   </div>
-                                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
+                                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
                                     {entry.artist}
                                   </p>
                                 </div>
@@ -932,7 +932,7 @@ export function DiceChartPage({ onNavigate }: DiceChartPageProps) {
 
               {/* Clean Pagination Footer */}
               {(filteredEntries.length > pageSize || visibleEntries.length >= 10) && (
-                <div className="px-4 sm:px-6 py-3 border-t border-[#ECE9F4] dark:border-[#262235] bg-[#FAF9FD] dark:bg-[#181523] flex flex-wrap items-center justify-between gap-3 text-xs text-[#777584] dark:text-[#A19DB2]">
+                <div className="px-4 sm:px-6 py-3 border-t border-[#ECE9F4] dark:border-[#262235] bg-[#FAF9FD] dark:bg-[#181523] flex flex-wrap items-center justify-between gap-3 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   <span className="tabular-nums">
                     {isEn
                       ? `Showing ${(safePage - 1) * pageSize + 1}–${Math.min(safePage * pageSize, filteredEntries.length)} of ${filteredEntries.length}`

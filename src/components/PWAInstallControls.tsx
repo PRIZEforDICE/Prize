@@ -157,7 +157,7 @@ export function PWAInstallGuideModal() {
                       ? 'วิธีติดตั้งแอป PRIZE FOR DICE'
                       : 'How to Install PRIZE FOR DICE'}
                   </h2>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 leading-[1.6]">
                     {isThai
                       ? 'ไม่ต้องโหลดผ่าน App Store / Play Store — เปิดใช้งานจากหน้าจอโฮมได้ทันที'
                       : 'No App Store needed — launch directly from your Home Screen'}
@@ -276,7 +276,7 @@ export function PWAInstallGuideModal() {
                           ? 'เปิดเว็บ prizefordice.com ด้วยแอป Safari'
                           : 'Open prizefordice.com in Safari'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'แนะนำให้เปิดจาก Safari โดยตรง (ไม่ใช่เบราว์เซอร์ในแอป LINE หรือ IG)'
                           : 'Make sure you are using Apple Safari directly.'}
@@ -297,7 +297,7 @@ export function PWAInstallGuideModal() {
                         </span>
                         <Share className="w-4 h-4 text-[#6F35B5] dark:text-[#B9A7FF] shrink-0" />
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'อยู่ตรงกลางแถบเครื่องมือด้านล่างหน้าจอ iPhone (หรือมุมขวาบนสำหรับ iPad)'
                           : 'Located at the bottom center toolbar on iPhone (or top right on iPad).'}
@@ -338,7 +338,7 @@ export function PWAInstallGuideModal() {
                           ? 'แตะคำว่า "เพิ่ม" (Add) ที่มุมขวาบน'
                           : 'Tap "Add" at the top-right corner'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'ไอคอนแอป PRIZE FOR DICE จะขึ้นบนหน้าจอโฮมทันที แตะเข้าใช้งานแบบเต็มจอได้เลย!'
                           : 'The PRIZE FOR DICE icon will appear on your Home Screen right away.'}
@@ -392,7 +392,7 @@ export function PWAInstallGuideModal() {
                           ? 'เปิดผ่าน Google Chrome (หรือ Microsoft Edge)'
                           : 'Open prizefordice.com in Google Chrome'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'หากเปิดจากลิงก์ใน LINE / IG / X แนะนำให้กด "เปิดด้วย Chrome" ก่อน หรือกดปุ่ม "ติดตั้งแอป PRIZE FOR DICE" บนหน้าเว็บเพื่อให้ป๊อปอัปติดตั้งเด้งขึ้นอัตโนมัติ'
                           : 'If opened inside another app, choose "Open in Chrome" first.'}
@@ -413,7 +413,7 @@ export function PWAInstallGuideModal() {
                         </span>
                         <MoreVertical className="w-4 h-4 text-[#6F35B5] dark:text-[#B9A7FF] shrink-0" />
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'ปุ่มจะอยู่ข้างช่องกรอกชื่อเว็บไซต์ (หรือข้างปุ่มจำนวนแท็บ)'
                           : 'Located right next to the tab switcher in the top toolbar.'}
@@ -452,7 +452,7 @@ export function PWAInstallGuideModal() {
                           ? 'กดยืนยัน "ติดตั้ง" (Install)'
                           : 'Confirm by tapping "Install"'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'รอ 2–3 วินาที ไอคอน PRIZE FOR DICE จะถูกสร้างไว้ในหน้าจอโฮมและหน้ารวมแอปมือถือของคุณ'
                           : 'The PRIZE FOR DICE app icon will appear on your Home Screen within seconds.'}
@@ -506,7 +506,7 @@ export function PWAInstallGuideModal() {
                           ? 'Google Chrome / Microsoft Edge (Windows & Mac)'
                           : 'Google Chrome / Microsoft Edge (Windows & Mac)'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'คลิกไอคอนติดตั้ง (รูปหน้าจอมีลูกศรชี้ลง) ที่ด้านขวาสุดของช่อง URL หรือเปิดเมนู ⋮ > Cast, save, and share > Install page as app'
                           : 'Click the install icon on the right side of the address bar, or open menu ⋮ > Install PRIZE FOR DICE.'}
@@ -522,7 +522,7 @@ export function PWAInstallGuideModal() {
                       <p className="font-semibold">
                         {isThai ? 'Safari บน macOS' : 'Safari on macOS'}
                       </p>
-                      <p className="text-xs text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                         {isThai
                           ? 'กดเมนู File ด้านบนซ้าย > เลือก "Add to Dock..." แล้วกด Add เพื่อวางไอคอนไว้ที่ Dock'
                           : 'Open File > Add to Dock... from the macOS menu bar and confirm Add.'}

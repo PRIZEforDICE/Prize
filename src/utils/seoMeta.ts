@@ -215,6 +215,17 @@ export function getRouteSeoMeta(rawPath: string, isNotFound = false): RouteSeoMe
         canonicalPath: '/',
         breadcrumbLabel: 'Home',
       };
+    case '/blog':
+      return {
+        title: 'BLOG — Editorial Blog & Archive | PRIZE FOR DICE',
+        description:
+          'บทความพิเศษ เรื่องราวเบื้องหลัง ความหมายเพลง และคลังบันทึกประวัติศาสตร์ของวง DICE (SONRAY MUSIC) บน PRIZE FOR DICE',
+        h1: 'THE STORY — PRIZE FOR DICE Editorial Blog & Archive',
+        lead: 'คอลัมน์พิเศษและคลังเรื่องราวของ DICE และคอมมูนิตี้ PRIZE ในสไตล์นิตยสารร่วมสมัย',
+        pageType: 'Blog',
+        canonicalPath: '/blog',
+        breadcrumbLabel: 'BLOG',
+      };
     case '/about':
       return {
         title: 'เกี่ยวกับ PRIZE FOR DICE (Fan Website for DICE) — prizefordice.com',

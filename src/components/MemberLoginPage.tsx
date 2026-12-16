@@ -309,14 +309,14 @@ export function MemberLoginPage({
                       ? 'Sign In to PRIZE FOR DICE'
                       : 'เข้าสู่ระบบ พี่ไพรซ์'}
             </h1>
-            <p className="text-xs sm:text-sm text-[#6E6A7C] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[46ch] mx-auto">
               {mode === 'forgot'
                 ? isEn
                   ? 'Verify your registered email via OTP or Recovery Key to set a new password.'
                   : 'ยืนยันอีเมลที่เคยสมัครสมาชิกเพื่อรับรหัส OTP หรือใช้รหัสกู้คืนในการตั้งรหัสผ่านใหม่'
                 : isEn
                   ? 'Sign in with Email, Google, or X to share DICE moments and manage your archive.'
-                  : 'เข้าสู่ระบบด้วยอีเมล, Google หรือ X เพื่อโพสต์สื่อเข้าคลังภาพและจัดการบัญชีของคุณ'}
+                  : 'เข้าสู่ระบบด้วยอีเมล, Google หรือ X เพื่อจัดการข้อมูลและบัญชีสมาชิกของคุณ'}
             </p>
           </div>
 
@@ -456,7 +456,7 @@ export function MemberLoginPage({
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] text-[#8E89A3] dark:text-[#8E88A8]">
+                <div className="flex items-center gap-3 text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                   <div className="h-px flex-1 bg-[#E6E3EF] dark:bg-[#282438]" />
                   <span>{isEn ? 'or continue with email' : 'หรือใช้อีเมลของคุณ'}</span>
                   <div className="h-px flex-1 bg-[#E6E3EF] dark:bg-[#282438]" />
@@ -557,7 +557,7 @@ export function MemberLoginPage({
                   </button>
                 </form>
 
-                <p className="text-[11px] text-center text-[#777584] dark:text-[#A19DB2] pt-2 border-t border-[#ECE9F4] dark:border-[#262236] leading-relaxed">
+                <p className="text-[11px] text-center text-[#5B576C] dark:text-[#B4AFC9] pt-2 border-t border-[#ECE9F4] dark:border-[#262236] leading-[1.7]">
                   {isEn ? 'By continuing, you agree to our ' : 'การสมัครหรือเข้าสู่ระบบถือว่าคุณยอมรับ '}
                   <button
                     type="button"
@@ -618,7 +618,7 @@ export function MemberLoginPage({
                             : 'ส่วนที่ 1 · ส่งรหัส OTP ไปยังอีเมลที่สมัครสมาชิก'}
                         </span>
                       </h2>
-                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] mt-0.5 leading-relaxed">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 leading-[1.7]">
                         {isEn
                           ? 'Only previously registered email addresses can receive a reset OTP.'
                           : 'กรอกอีเมลที่เคยสมัครสมาชิกกับเราไว้แล้วเท่านั้น ระบบจะตรวจสอบบัญชีและส่งรหัส OTP 6 หลักให้'}
@@ -722,7 +722,7 @@ export function MemberLoginPage({
                               : 'ส่วนที่ 2 · กรอกรหัส OTP และตั้งรหัสผ่านใหม่'}
                           </span>
                         </h2>
-                        <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                        <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 leading-[1.7]">
                           {isSection2Ready
                             ? otpRequestedForEmail
                               ? isEn

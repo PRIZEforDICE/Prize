@@ -349,7 +349,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
   if (isHydratingSession) {
     return (
       <section className="pt-28 pb-20 min-h-[82vh] bg-[#F7F7FA] dark:bg-[#0D0C12] flex items-center justify-center">
-        <div className="flex items-center gap-2.5 text-sm text-[#777584] dark:text-[#A19DB2]">
+        <div className="flex items-center gap-2.5 text-sm text-[#5B576C] dark:text-[#B4AFC9]">
           <Loader2 className="w-4 h-4 animate-spin text-[#6D4AFF]" />
           <span>{isEn ? 'Loading PRIZE dashboard...' : 'กำลังโหลดแดชบอร์ดสมาชิก...'}</span>
         </div>
@@ -392,10 +392,10 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
               <h1 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
                 {isEn ? 'PRIZE Member Dashboard' : 'แดชบอร์ดสมาชิก พี่ไพรซ์'}
               </h1>
-              <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] mx-auto">
                 {isEn
-                  ? 'Sign in with Email, Google, or X to manage your PRIZE profile name, recovery key, and shared DICE Gallery photos or videos.'
-                  : 'เข้าสู่ระบบด้วยอีเมล, Google หรือ X เพื่อเข้าใช้งานแดชบอร์ดส่วนตัว จัดการชื่อแสดงผล รหัสกู้คืนบัญชี และรูปภาพ/วิดีโอที่คุณแบ่งปัน'}
+                  ? 'Sign in with Email, Google, or X to manage your PRIZE profile name, recovery key, and saved member records.'
+                  : 'เข้าสู่ระบบด้วยอีเมล, Google หรือ X เพื่อเข้าใช้งานแดชบอร์ดส่วนตัว จัดการชื่อแสดงผล รหัสกู้คืนบัญชี และข้อมูลสมาชิกของคุณ'}
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -443,10 +443,10 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
               </span>
               <PrizeVerifiedBadge size="md" />
             </h1>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
               {isEn
-                ? 'Manage your PRIZE identity, account security, and media contributed to the DICE archive.'
-                : 'จัดการข้อมูลบัญชี พี่ไพรซ์ ความปลอดภัย และรูปภาพ/วิดีโอทั้งหมดที่คุณร่วมแบ่งปันในคลังสื่อ DICE'}
+                ? 'Manage your PRIZE identity, account security, and saved media records.'
+                : 'จัดการข้อมูลบัญชี พี่ไพรซ์ ความปลอดภัย และข้อมูลสื่อที่คุณบันทึกไว้ในระบบ'}
             </p>
           </div>
 
@@ -517,19 +517,19 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
         {/* KPI Overview Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <div className="rounded-3xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-6 space-y-2 shadow-xs">
-            <p className="text-xs font-medium text-[#656278] dark:text-[#A19DB2]">
+            <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Total Shared Media' : 'สื่อที่คุณแบ่งปันทั้งหมด'}
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-[#22212A] dark:text-[#F4F3F8] tabular-nums">
               {myPosts.length}
             </p>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2] tabular-nums">
+            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
               Image: {imagePostsCount} · Video: {videoPostsCount}
             </p>
           </div>
 
           <div className="rounded-3xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-6 space-y-2 shadow-xs">
-            <p className="text-xs font-medium text-[#656278] dark:text-[#A19DB2]">
+            <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Display Name Policy' : 'สิทธิ์เปลี่ยนชื่อแสดงผล'}
             </p>
             <p className="text-lg sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
@@ -541,7 +541,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                   ? 'Ready to Edit'
                   : 'พร้อมเปลี่ยนชื่อ'}
             </p>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2] flex items-center gap-1.5">
+            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#6D4AFF] shrink-0" />
               <span>
                 {isRenameInCooldown
@@ -556,13 +556,13 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
           </div>
 
           <div className="rounded-3xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-6 space-y-2 shadow-xs">
-            <p className="text-xs font-medium text-[#656278] dark:text-[#A19DB2]">
+            <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Account Verification' : 'การยืนยันตัวตนและบัญชี'}
             </p>
             <p className="text-lg sm:text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] uppercase">
               {linkedProviders.join(' + ')}
             </p>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
+            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
               {memberUser.googleEmail || memberUser.email}
             </p>
           </div>
@@ -632,7 +632,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                     <span className="truncate">{memberUser.displayName}</span>
                     <PrizeVerifiedBadge size="sm" />
                   </h2>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] truncate">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
                     {memberUser.email}
                   </p>
                   <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -654,7 +654,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                         type="button"
                         disabled={avatarBusy || isLoading}
                         onClick={() => void handleRemoveAvatar()}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E6E3EF] dark:border-[#322C4A] hover:border-rose-300 hover:text-rose-600 dark:hover:text-rose-400 text-[11px] font-medium text-[#656278] dark:text-[#A19DB2] cursor-pointer disabled:opacity-60 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-[#E6E3EF] dark:border-[#322C4A] hover:border-rose-300 hover:text-rose-600 dark:hover:text-rose-400 text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9] cursor-pointer disabled:opacity-60 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>{isEn ? 'Remove' : 'ลบรูป'}</span>
@@ -686,7 +686,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 </span>
               </div>
 
-              <p className="text-xs text-[#656278] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                 {isEn
                   ? 'Updating your display name will also refresh the credit label on your future shared media.'
                   : 'คุณสามารถเปลี่ยนชื่อแสดงผลของพี่ไพรซ์ได้ 1 ครั้งทุก ๆ 7 วัน เพื่อป้องกันการสวมรอยในคอมมูนิตี้'}
@@ -754,7 +754,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 </span>
               </div>
 
-              <p className="text-xs text-[#656278] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                 {isEn
                   ? 'Link your Google account to an X-registered profile so you can sign in seamlessly with either X or Google.'
                   : 'เมื่อเข้าสู่ระบบผ่าน X (หรืออีเมล) คุณสามารถเชื่อมต่อบัญชี Google เพิ่มเติมได้ เพื่อใช้เข้าสู่ระบบบัญชีเดียวกันได้ทั้งสองช่องทาง'}
@@ -769,7 +769,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                       </span>
                       <div className="min-w-0">
                         <p className="font-bold text-[#22212A] dark:text-[#F4F3F8]">X (Twitter)</p>
-                        <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate">
+                        <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                           {memberUser.xUsername ? `@${memberUser.xUsername}` : memberUser.email}
                         </p>
                       </div>
@@ -788,7 +788,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                     </span>
                     <div className="min-w-0">
                       <p className="font-bold text-[#22212A] dark:text-[#F4F3F8]">Google</p>
-                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate">
+                      <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                         {hasGoogleLinked
                           ? memberUser.googleEmail || memberUser.email
                           : isEn
@@ -834,7 +834,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                   <ShieldCheck className="w-4 h-4 text-[#6D4AFF]" />
                   <span>{isEn ? 'Password Recovery Key' : 'รหัสกู้คืนบัญชี (Recovery Key)'}</span>
                 </div>
-                <p className="text-xs text-[#656278] dark:text-[#A19DB2] leading-relaxed">
+                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                   {memberUser.hasRecoveryKey
                     ? isEn
                       ? 'Your 8-character recovery key is active. Generate a new key anytime if needed.'
@@ -863,7 +863,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                     <p className="font-bold text-sm text-[#22212A] dark:text-[#F4F3F8]">
                       {isEn ? 'Delete Account' : 'ลบบัญชีถาวร'}
                     </p>
-                    <p className="text-xs text-[#656278] dark:text-[#A19DB2] leading-relaxed">
+                    <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                       {isEn
                         ? 'Permanently remove your account and all uploaded media.'
                         : 'ลบข้อมูลบัญชีและรูปภาพ/วิดีโอทั้งหมดของคุณออกถาวร'}
@@ -881,10 +881,10 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 <div className="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50/80 dark:bg-rose-950/40 p-4 space-y-3">
                   <div className="flex items-start gap-2.5 text-rose-700 dark:text-rose-300">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <p className="text-xs font-medium leading-relaxed">
+                    <p className="text-xs font-medium leading-[1.7]">
                       {isEn
-                        ? 'Are you sure? Your PRIZE account and all your uploaded Gallery images/videos will be permanently deleted.'
-                        : 'ยืนยันการลบบัญชี พี่ไพรซ์ ใช่หรือไม่? บัญชีและสื่อทั้งหมดที่คุณอัปโหลดไว้จะถูกลบถาวรและไม่สามารถกู้คืนได้'}
+                        ? 'Are you sure? Your PRIZE account and all saved media records will be permanently deleted.'
+                        : 'ยืนยันการลบบัญชี พี่ไพรซ์ ใช่หรือไม่? บัญชีและข้อมูลทั้งหมดของคุณจะถูกลบถาวรและไม่สามารถกู้คืนได้'}
                     </p>
                   </div>
                   <div className="flex items-center justify-end gap-2">
@@ -917,7 +917,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 <h2 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
                   {isEn ? 'My Shared Media' : 'สื่อที่ฉันแบ่งปันในคลัง'}
                 </h2>
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   {isEn
                     ? 'Inspect or remove photos and videos you uploaded.'
                     : 'ตรวจสอบ เปิดดู หรือจัดการลบสื่อที่คุณอัปโหลดไว้ได้จากที่นี่'}
@@ -967,7 +967,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
             )}
 
             {postsLoading && myPosts.length === 0 ? (
-              <div className="py-16 flex items-center justify-center text-xs text-[#777584] dark:text-[#A19DB2] gap-2">
+              <div className="py-16 flex items-center justify-center text-xs text-[#5B576C] dark:text-[#B4AFC9] gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#6D4AFF]" />
                 <span>{isEn ? 'Loading your posts...' : 'กำลังโหลดรายการสื่อของคุณ...'}</span>
               </div>
@@ -977,7 +977,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                 <p className="text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                   {isEn ? 'No media shared yet' : 'ยังไม่มีสื่อที่คุณแบ่งปันในหมวดนี้'}
                 </p>
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   {isEn
                     ? 'Your past shared media posts appear here for account record management.'
                     : 'รายการสื่อที่คุณเคยบันทึกไว้ในระบบจะแสดงที่นี่สำหรับจัดการข้อมูล'}
@@ -1024,7 +1024,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
 
                       <div className="p-4 flex-1 flex flex-col justify-between gap-3 text-xs">
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                             <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                               {post.relatedArtist}
                             </span>
@@ -1034,7 +1034,7 @@ export function MemberDashboardPage({ onNavigate }: MemberDashboardPageProps) {
                             {post.title}
                           </h3>
                           {post.tags && post.tags.length > 0 && (
-                            <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate">
+                            <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                               {post.tags.slice(0, 3).join(' · ')}
                             </p>
                           )}

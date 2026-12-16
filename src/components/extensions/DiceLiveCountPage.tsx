@@ -47,7 +47,7 @@ export function DiceLiveCountPage({ onNavigate }: DiceLiveCountPageProps) {
                 ? 'Nong Web-PRIZE is polishing DICE LIVE COUNT!'
                 : 'น้องเว็บไพรซ์กำลังพัฒนา DICE LIVE COUNT เพิ่มเติมอยู่ค้าบ'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+            <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] mx-auto">
               {isEn
                 ? 'We are upgrading DICE LIVE COUNT to connect real-time milestones cleanly for P\'PRIZE.'
                 : 'ทีมงานและน้องเว็บไพรซ์กำลังพัฒนาให้ดูยอดวิวและสถิติแบบเรียลไทม์ได้ลื่นไหลยิ่งขึ้น อดใจรออีกนิดน้าค้าบ'}

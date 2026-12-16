@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { cmsStore } from '../services/cmsStore';
 import { NewsCategory, NewsItem } from '../types/cms';
 import { resolveOptimizedImageUrl } from '../utils/assetUrl';
@@ -55,6 +56,7 @@ export function NewsSection({
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>(() =>
     cmsStore.getLikedIds('news')
   );
+  const { isArmed, handleBlockAction } = useTouchBlockPreview(`${viewMode}-${activeCategory}`);
   const pageContent = usePageContent('news', {
     eyebrow: 'DICE NEWS & UPDATES',
     heading: isEn ? 'Latest DICE News & Stories' : 'ข่าวสารและอัปเดตของน้องไดซ์',
@@ -193,7 +195,7 @@ export function NewsSection({
                 {pageContent.heading}
               </h2>
             )}
-            <p className="text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
               {pageContent.subtitle}
             </p>
           </div>
@@ -294,7 +296,7 @@ export function NewsSection({
 
         {/* News Content */}
         {filteredNews.length === 0 ? (
-          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center space-y-3 text-sm text-[#777584] dark:text-[#A19DB2]">
+          <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9]">
             <p>{isEn ? 'No articles match your filter.' : 'ไม่พบข่าวสารที่ตรงกับเงื่อนไข'}</p>
             {(searchQuery || activeCategory !== 'All') && (
               <button
@@ -323,14 +325,26 @@ export function NewsSection({
                 {/* Right Cover Image */}
                 <div className="lg:col-start-5 lg:col-span-8 lg:row-start-1 order-1 lg:order-2 flex justify-center lg:justify-end">
                   <div
-                    onClick={() => onSelectArticle(leadStory)}
+                    data-pfd-block={`news-lead-${leadStory.id}`}
+                    data-touch-armed={isArmed(`news-lead-${leadStory.id}`) ? 'true' : undefined}
+                    onClick={(e) =>
+                      handleBlockAction(
+                        `news-lead-${leadStory.id}`,
+                        () => onSelectArticle(leadStory),
+                        e
+                      )
+                    }
                     role="button"
                     tabIndex={0}
                     aria-label={leadStory.title}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        onSelectArticle(leadStory);
+                        handleBlockAction(
+                          `news-lead-${leadStory.id}`,
+                          () => onSelectArticle(leadStory),
+                          e
+                        );
                       }
                     }}
                     className="group relative w-full max-w-full rounded-3xl overflow-hidden border border-[#E6E3EF] dark:border-[#342C54] bg-[#161224] shadow-[0_28px_64px_-18px_rgba(73,48,168,0.22)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.7)] ring-1 ring-white/40 dark:ring-white/10 cursor-pointer aspect-[16/10] max-h-[380px] sm:max-h-[420px]"
@@ -366,7 +380,15 @@ export function NewsSection({
                       animate={{ opacity: 1, x: 0 }}
                       exit={{ opacity: 0, x: 10 }}
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                      onClick={() => onSelectArticle(leadStory)}
+                      data-pfd-block={`news-lead-${leadStory.id}`}
+                      data-touch-armed={isArmed(`news-lead-${leadStory.id}`) ? 'true' : undefined}
+                      onClick={(e) =>
+                        handleBlockAction(
+                          `news-lead-${leadStory.id}`,
+                          () => onSelectArticle(leadStory),
+                          e
+                        )
+                      }
                       className="relative overflow-hidden rounded-3xl bg-white/96 dark:bg-[#191529]/96 border border-white/80 dark:border-[#3A315E] shadow-[0_28px_68px_-14px_rgba(109,74,255,0.22)] dark:shadow-[0_28px_68px_-14px_rgba(0,0,0,0.72)] p-6 sm:p-7 space-y-5 cursor-pointer group"
                     >
                       <span
@@ -380,17 +402,17 @@ export function NewsSection({
                           <DiceMark className="w-4 h-4 shrink-0" pips={2} colorful />
                           <span>{leadStory.category}</span>
                         </span>
-                        <span className="text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                        <span className="text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                           {safeFeaturedIndex + 1} / {featuredCandidates.length}
                         </span>
                       </div>
 
                       {/* Headline + Summary */}
                       <div className="space-y-2">
-                        <h3 className="text-lg sm:text-xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
-                          {leadStory.title}
+                        <h3 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
+                          <span className="pfd-card-title">{leadStory.title}</span>
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed line-clamp-3">
+                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] line-clamp-3">
                           {leadStory.description}
                         </p>
                       </div>
@@ -411,14 +433,14 @@ export function NewsSection({
                             <span className="truncate">{leadStory.author || 'PRIZE FOR DICE'}</span>
                             <BadgeCheck className="w-4 h-4 text-[#6D4AFF] shrink-0" />
                           </div>
-                          <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                             {leadStory.displayDate}
                           </p>
                         </div>
                       </div>
 
                       {/* Bottom Engagement Divider */}
-                      <div className="pt-3 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex items-center justify-between gap-3 text-xs text-[#777584] dark:text-[#A19DB2]">
+                      <div className="pt-3 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex items-center justify-between gap-3 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                         <div className="flex items-center gap-4">
                           <button
                             type="button"
@@ -507,7 +529,15 @@ export function NewsSection({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.24, delay: Math.min(idx, 5) * 0.03 }}
-                    onClick={() => onSelectArticle(story)}
+                    data-pfd-block={`news-list-${story.id}`}
+                    data-touch-armed={isArmed(`news-list-${story.id}`) ? 'true' : undefined}
+                    onClick={(e) =>
+                      handleBlockAction(
+                        `news-list-${story.id}`,
+                        () => onSelectArticle(story),
+                        e
+                      )
+                    }
                     className="group p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 cursor-pointer hover:bg-[#F8F5FF]/60 dark:hover:bg-[#1C182B] transition-colors"
                   >
                     {/* Date Badge Column */}
@@ -522,13 +552,13 @@ export function NewsSection({
 
                     {/* Readable Title + 2-Line Excerpt */}
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <h3 className="text-base sm:text-lg font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
-                        {story.title}
+                      <h3 className="text-base sm:text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                        <span className="pfd-card-title">{story.title}</span>
                       </h3>
-                      <p className="text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed line-clamp-2">
+                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] line-clamp-2">
                         {story.description}
                       </p>
-                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#777584] dark:text-[#A19DB2]">
+                      <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                         <button
                           type="button"
                           onClick={(e) => handleToggleLike(story, e)}
@@ -594,7 +624,15 @@ export function NewsSection({
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.05 }}
                     transition={{ duration: 0.24, delay: Math.min(idx, 5) * 0.03 }}
-                    onClick={() => onSelectArticle(story)}
+                    data-pfd-block={`news-grid-${story.id}`}
+                    data-touch-armed={isArmed(`news-grid-${story.id}`) ? 'true' : undefined}
+                    onClick={(e) =>
+                      handleBlockAction(
+                        `news-grid-${story.id}`,
+                        () => onSelectArticle(story),
+                        e
+                      )
+                    }
                     className="group rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] overflow-hidden flex flex-col cursor-pointer hover:border-[#6D4AFF]/60 transition-colors"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden">
@@ -609,22 +647,22 @@ export function NewsSection({
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs text-[#777584] dark:text-[#A19DB2]">
+                        <div className="flex items-center gap-2 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                           <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                             {story.category}
                           </span>
                           <span>·</span>
                           <span className="tabular-nums">{story.displayDate}</span>
                         </div>
-                        <h3 className="text-base font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] transition-colors line-clamp-2">
-                          {story.title}
+                        <h3 className="text-base font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] transition-colors line-clamp-2">
+                          <span className="pfd-card-title">{story.title}</span>
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] line-clamp-2 leading-relaxed">
+                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 leading-[1.7]">
                           {story.description}
                         </p>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-3 text-[#777584] dark:text-[#A19DB2]">
+                        <div className="flex items-center gap-3 text-[#5B576C] dark:text-[#B4AFC9]">
                           <button
                             type="button"
                             onClick={(e) => handleToggleLike(story, e)}
@@ -681,7 +719,7 @@ export function NewsSection({
               className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] shadow-2xl"
             >
               <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-white/95 dark:bg-[#15131E]/95 backdrop-blur-md border-b border-[#E6E3EF] dark:border-[#282438]">
-                <div className="flex items-center gap-2 text-xs text-[#777584] dark:text-[#A19DB2]">
+                <div className="flex items-center gap-2 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                     {selectedArticle.category}
                   </span>
@@ -739,7 +777,7 @@ export function NewsSection({
                   <h3 className="text-2xl sm:text-3xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] [text-wrap:balance]">
                     {selectedArticle.title}
                   </h3>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'By' : 'ผู้เรียบเรียง:'} {selectedArticle.author} · {selectedArticle.readTime}
                   </p>
                 </div>
@@ -755,7 +793,7 @@ export function NewsSection({
                 </div>
 
                 <div
-                  className={`space-y-4 max-w-2xl leading-[1.9] text-[#22212A] dark:text-[#E6E3EF] ${
+                  className={`space-y-4 max-w-[65ch] leading-[1.9] text-[#22212A] dark:text-[#E6E3EF] ${
                     largeReaderText ? 'text-base sm:text-lg' : 'text-[15px]'
                   }`}
                 >
@@ -765,7 +803,7 @@ export function NewsSection({
                 </div>
 
                 <div className="pt-5 border-t border-[#E6E3EF] dark:border-[#282438] flex flex-wrap items-center justify-between gap-4 text-xs">
-                  <div className="flex flex-wrap items-center gap-3 text-[#777584] dark:text-[#A19DB2]">
+                  <div className="flex flex-wrap items-center gap-3 text-[#5B576C] dark:text-[#B4AFC9]">
                     <button
                       type="button"
                       onClick={(e) => handleToggleLike(selectedArticle, e)}

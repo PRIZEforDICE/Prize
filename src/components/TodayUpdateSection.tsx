@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { cmsStore } from '../services/cmsStore';
 import { TodayUpdateItem } from '../types/cms';
 import { DiceMark } from './DiceMark';
@@ -60,6 +61,9 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
     heading: '',
     subtitle: '',
   });
+  const currentSlideIdRef = items[items.length > 0 ? activeIndex % items.length : 0]?.id;
+  const { isArmed, handleBlockAction, handleExternalLinkAction } =
+    useTouchBlockPreview(currentSlideIdRef);
 
   useBodyScrollLock(isLightboxOpen);
 
@@ -287,7 +291,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
               </h2>
             )}
             {pageContent.subtitle && (
-              <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">{pageContent.subtitle}</p>
+              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">{pageContent.subtitle}</p>
             )}
           </div>
         )}
@@ -522,7 +526,7 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                       <DiceMark className="w-4 h-4 shrink-0" pips={1} colorful />
                       <span>{current.tags.join(' · ')}</span>
                     </span>
-                    <span className="text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                    <span className="text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                       {safeIndex + 1} / {items.length}
                     </span>
                   </div>
@@ -533,33 +537,43 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                       href={safeTargetUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => recordTodayViewOnce(current)}
-                      className="block space-y-2 cursor-pointer group"
+                      data-pfd-block={`today-${current.id}`}
+                      data-touch-armed={isArmed(`today-${current.id}`) ? 'true' : undefined}
+                      onClick={(e) => {
+                        if (handleExternalLinkAction(`today-${current.id}`, e)) {
+                          recordTodayViewOnce(current);
+                        }
+                      }}
+                      className="block space-y-2 rounded-xl -mx-2 px-2 py-1 cursor-pointer group"
                     >
-                      <h2 className="text-lg sm:text-xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
-                        {current.title}
+                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
+                        <span className="pfd-card-title">{current.title}</span>
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] line-clamp-3">
                         {current.summary}
                       </p>
                     </a>
                   ) : (
                     <div
-                      onClick={handleOpenInternalLink}
+                      data-pfd-block={`today-${current.id}`}
+                      data-touch-armed={isArmed(`today-${current.id}`) ? 'true' : undefined}
+                      onClick={(e) =>
+                        handleBlockAction(`today-${current.id}`, handleOpenInternalLink, e)
+                      }
                       role="button"
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
-                          handleOpenInternalLink();
+                          handleBlockAction(`today-${current.id}`, handleOpenInternalLink, e);
                         }
                       }}
-                      className="space-y-2 cursor-pointer group"
+                      className="space-y-2 rounded-xl -mx-2 px-2 py-1 cursor-pointer group"
                     >
-                      <h2 className="text-lg sm:text-xl font-bold leading-snug text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
-                        {current.title}
+                      <h2 className="text-lg sm:text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors line-clamp-2 [text-wrap:balance]">
+                        <span className="pfd-card-title">{current.title}</span>
                       </h2>
-                      <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] line-clamp-3">
                         {current.summary}
                       </p>
                     </div>
@@ -594,14 +608,14 @@ export function TodayUpdateSection({ items, websiteLogo, onNavigate }: TodayUpda
                         <span className="truncate">{current.authorName || 'PRIZE FOR DICE'}</span>
                         <BadgeCheck className="w-4 h-4 text-[#6D4AFF] shrink-0" />
                       </div>
-                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                         {current.publishedDate}
                       </p>
                     </div>
                   </div>
 
                   {/* Interactive Footer Bar (Persisted Likes & Reads) */}
-                  <div className="pt-3 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex items-center justify-between gap-3 text-xs text-[#777584] dark:text-[#A19DB2]">
+                  <div className="pt-3 border-t border-[#E6E3EF]/80 dark:border-[#282438] flex items-center justify-between gap-3 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                     <div className="flex items-center gap-4">
                       <button
                         type="button"

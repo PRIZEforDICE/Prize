@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { WorkCategoryBlock, WorkItem, WorkSectionSlug } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import { DiceMark } from './DiceMark';
@@ -51,6 +52,7 @@ export function WorksSection({
 }: WorksSectionProps) {
   const { isEn } = useLanguage();
   const [activeModalMedia, setActiveModalMedia] = useState<string | null>(null);
+  const { isArmed, handleBlockAction, handleExternalLinkAction } = useTouchBlockPreview(activeSlug ?? 'hub');
   const activeBlock = useMemo(
     () => blocks.find((b) => b.slug === activeSlug),
     [blocks, activeSlug]
@@ -122,7 +124,7 @@ export function WorksSection({
                 {activeBlock ? activeBlock.label : pageContent.heading}
               </h2>
             )}
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
               {activeBlock ? activeBlock.description : pageContent.subtitle}
             </p>
           </div>
@@ -214,10 +216,15 @@ export function WorksSection({
                   <a
                     key={block.slug}
                     href={block.href}
+                    data-pfd-block={`works-hub-${block.slug}`}
+                    data-touch-armed={isArmed(`works-hub-${block.slug}`) ? 'true' : undefined}
                     onClick={(e) => {
                       if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                        e.preventDefault();
-                        onNavigateWorks(block.href);
+                        handleBlockAction(
+                          `works-hub-${block.slug}`,
+                          () => onNavigateWorks(block.href),
+                          e
+                        );
                       }
                     }}
                     className="group relative overflow-hidden text-left rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 shadow-xs hover:shadow-[0_18px_36px_-14px_rgba(109,74,255,0.2)] cursor-pointer"
@@ -245,7 +252,7 @@ export function WorksSection({
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="inline-flex items-center gap-2">
-                          <span className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                          <span className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                             {block.accentCount} · {count} {isEn ? (count === 1 ? 'item' : 'items') : 'รายการ'}
                           </span>
                           <DiceMark className="w-4 h-4" pips={faceNum} colorful />
@@ -256,10 +263,10 @@ export function WorksSection({
                         <p className={`text-[11px] font-semibold uppercase tracking-wider ${palette.accent}`}>
                           {block.englishLabel}
                         </p>
-                        <h3 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
-                          {block.label}
+                        <h3 className="text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                          <span className="pfd-card-title">{block.label}</span>
                         </h3>
-                        <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75]">
                           {block.description}
                         </p>
                       </div>
@@ -279,6 +286,9 @@ export function WorksSection({
               href={DICETUBE_URL}
               target="_blank"
               rel="noreferrer"
+              data-pfd-block="works-dicetube-hero"
+              data-touch-armed={isArmed('works-dicetube-hero') ? 'true' : undefined}
+              onClick={(e) => handleExternalLinkAction('works-dicetube-hero', e)}
               className="group relative block overflow-hidden rounded-3xl border border-[#3E2C75]/75 bg-gradient-to-br from-[#0F0B1D] via-[#1C1239] to-[#2D144E] p-7 sm:p-9 text-white shadow-[0_24px_56px_-18px_rgba(73,48,168,0.55)] hover:-translate-y-0.5 transition-transform duration-200"
             >
               {/* Ambient Cinema Light Blooms (pure radial gradients — zero blur-3xl) */}
@@ -312,7 +322,7 @@ export function WorksSection({
                     </span>
                     <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
                       <Film className="w-3.5 h-3.5 text-[#B9A7FF]" />
-                      <span>{isEn ? 'Official & Fan Archive Portal' : 'ศูนย์รวมคลังวิดีโอของ DICE'}</span>
+                      <span className="pfd-card-title">{isEn ? 'Official & Fan Archive Portal' : 'ศูนย์รวมคลังวิดีโอของ DICE'}</span>
                     </span>
                   </div>
 
@@ -453,7 +463,7 @@ export function WorksSection({
 
             {/* Works Items Grid */}
             {filteredWorks.length === 0 ? (
-              <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center text-sm text-[#777584] dark:text-[#A19DB2]">
+              <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn ? 'No items in this category yet.' : 'ยังไม่มีผลงานในหมวดหมู่นี้'}
               </div>
             ) : (
@@ -461,10 +471,18 @@ export function WorksSection({
                 {filteredWorks.map((work) => (
                   <article
                     key={work.id}
-                    onClick={() => {
-                      setActiveModalMedia(null);
-                      onSelectWork(work);
-                    }}
+                    data-pfd-block={`work-${work.id}`}
+                    data-touch-armed={isArmed(`work-${work.id}`) ? 'true' : undefined}
+                    onClick={(e) =>
+                      handleBlockAction(
+                        `work-${work.id}`,
+                        () => {
+                          setActiveModalMedia(null);
+                          onSelectWork(work);
+                        },
+                        e
+                      )
+                    }
                     className="group rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] overflow-hidden flex flex-col cursor-pointer transition-colors hover:border-[#6D4AFF]/50"
                   >
                     <div className="aspect-[4/3] w-full overflow-hidden">
@@ -481,7 +499,7 @@ export function WorksSection({
 
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-xs text-[#777584] dark:text-[#A19DB2]">
+                        <div className="flex items-center gap-2 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                           <span className="font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
                             {work.category}
                           </span>
@@ -489,21 +507,21 @@ export function WorksSection({
                           <span className="tabular-nums">{work.releaseDate}</span>
                         </div>
 
-                        <h3 className="text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
-                          {work.title}
+                        <h3 className="text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                          <span className="pfd-card-title">{work.title}</span>
                         </h3>
 
                         <p className="text-xs font-medium text-[#4930A8] dark:text-[#D5C9FF]">
                           {work.subtitle}
                         </p>
 
-                        <p className="text-sm text-[#777584] dark:text-[#A19DB2] line-clamp-2 leading-relaxed">
+                        <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 leading-[1.75]">
                           {work.description}
                         </p>
                       </div>
 
                       <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between text-xs">
-                        <span className="tabular-nums text-[#777584] dark:text-[#A19DB2]">
+                        <span className="tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
                           {work.durationOrFormat}
                         </span>
                         <span className="inline-flex items-center gap-1 font-semibold text-[#6D4AFF] dark:text-[#B9A7FF]">
@@ -522,6 +540,9 @@ export function WorksSection({
                 href={DICETUBE_URL}
                 target="_blank"
                 rel="noreferrer"
+                data-pfd-block="works-dicetube-compact"
+                data-touch-armed={isArmed('works-dicetube-compact') ? 'true' : undefined}
+                onClick={(e) => handleExternalLinkAction('works-dicetube-compact', e)}
                 className="group relative block overflow-hidden rounded-3xl border border-[#3E2C75]/65 bg-gradient-to-r from-[#110C22] via-[#1E143D] to-[#2B144C] p-5 sm:p-7 text-white shadow-[0_18px_44px_-16px_rgba(73,48,168,0.45)] hover:-translate-y-0.5 transition-transform duration-200"
               >
                 <div
@@ -630,7 +651,7 @@ export function WorksSection({
 
               {selectedWork.images && selectedWork.images.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Gallery Photos' : 'รูปภาพประกอบผลงาน'}
                   </p>
                   <div className="flex items-center gap-2 overflow-x-auto pb-1">
@@ -664,7 +685,7 @@ export function WorksSection({
                 <p className="text-xs font-semibold text-[#4930A8] dark:text-[#D5C9FF]">
                   {selectedWork.subtitle} · {selectedWork.relatedArtist}
                 </p>
-                <p className="text-sm leading-relaxed text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-sm leading-[1.75] text-[#5B576C] dark:text-[#B4AFC9]">
                   {selectedWork.description}
                 </p>
               </div>
@@ -711,7 +732,7 @@ export function WorksSection({
               )}
 
               <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex flex-wrap items-center justify-between gap-4">
-                <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                   {selectedWork.credits.join(' · ')}
                 </p>
                 <a

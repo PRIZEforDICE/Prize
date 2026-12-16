@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { Activity, ArrowUpRight, BarChart3, ExternalLink, Subtitles, Wrench } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { useTouchBlockPreview } from '../../hooks/useTouchBlockPreview';
 import { localizeExtensionCards } from '../../data/enTranslations';
 import { extensionMenuCards } from '../../data/extensions';
 import { ExtensionSlug } from '../../types/cms';
@@ -44,6 +45,7 @@ const EXT_PALETTES = [
 export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
   const { lang, isEn } = useLanguage();
   const cards = localizeExtensionCards(extensionMenuCards, lang);
+  const { isArmed, handleBlockAction, handleExternalLinkAction } = useTouchBlockPreview('extension-hub');
   const pageContent = usePageContent('extension', {
     eyebrow: 'PRIZE FOR DICE · EXTENSION TOOLS',
     heading: isEn ? "Handy Fan Extensions for P'PRIZE" : 'รวมเครื่องมือเสริมไว้ให้พี่ไพรซ์ช่วยเชียร์น้องไดซ์ค้าบ',
@@ -107,10 +109,10 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   <p className={`text-xs font-semibold ${palette.accent}`}>
                     {card.subtitle}
                   </p>
-                  <h2 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
-                    {card.title}
+                  <h2 className="text-xl font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                    <span className="pfd-card-title">{card.title}</span>
                   </h2>
-                  <p className="text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                     {card.description}
                   </p>
                 </div>
@@ -141,6 +143,9 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
                   href={card.href}
                   target="_blank"
                   rel="noreferrer"
+                  data-pfd-block={`ext-${card.slug}`}
+                  data-touch-armed={isArmed(`ext-${card.slug}`) ? 'true' : undefined}
+                  onClick={(e) => handleExternalLinkAction(`ext-${card.slug}`, e)}
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.32, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
@@ -156,11 +161,15 @@ export function ExtensionHubPage({ onNavigate }: ExtensionHubPageProps) {
               <motion.button
                 key={card.slug}
                 type="button"
+                data-pfd-block={`ext-${card.slug}`}
+                data-touch-armed={isArmed(`ext-${card.slug}`) ? 'true' : undefined}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.32, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
                 whileHover={{ y: -3 }}
-                onClick={() => onNavigate(card.href)}
+                onClick={(e) =>
+                  handleBlockAction(`ext-${card.slug}`, () => onNavigate(card.href), e)
+                }
                 className="group relative overflow-hidden text-left rounded-3xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] hover:border-[#6D4AFF] p-6 sm:p-7 space-y-5 shadow-xs hover:shadow-[0_20px_42px_-16px_rgba(109,74,255,0.22)] transition-colors cursor-pointer"
               >
                 {cardBody}

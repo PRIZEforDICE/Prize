@@ -232,7 +232,7 @@ function MvGrowthChart({
             ? `บันทึกข้อมูลจริงรอบแรกแล้ว (${formatNumber(latestPoint.views)} วิว)`
             : 'กำลังรอข้อมูล Snapshot แรกจาก YouTube Data API'}
         </p>
-        <p className="text-xs text-[#777584] dark:text-[#A19DB2] max-w-md mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.75]">
           กราฟจะแสดงข้อมูลที่บันทึกจริงจากระบบเท่านั้น เมื่อระบบตรวจสอบยอดวิวรอบถัดไปทุก 60 วินาที
           เส้นกราฟการเติบโตจะปรากฏโดยอัตโนมัติ
         </p>
@@ -300,7 +300,7 @@ function MvGrowthChart({
                 x={chartStats.padLeft - 8}
                 y={tick.y + 4}
                 textAnchor="end"
-                className="fill-[#777584] dark:fill-[#A19DB2] text-[10px] font-medium"
+                className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px] font-medium"
               >
                 {formatCompactNumber(tick.val)}
               </text>
@@ -375,7 +375,7 @@ function MvGrowthChart({
             x={chartStats.padLeft}
             y={chartStats.height - 8}
             textAnchor="start"
-            className="fill-[#777584] dark:fill-[#A19DB2] text-[10px]"
+            className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
           >
             {formatAxisTime(chartStats.coords[0].recordedAt, range)}
           </text>
@@ -384,7 +384,7 @@ function MvGrowthChart({
               x={chartStats.padLeft + chartStats.plotW / 2}
               y={chartStats.height - 8}
               textAnchor="middle"
-              className="fill-[#777584] dark:fill-[#A19DB2] text-[10px]"
+              className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
             >
               {formatAxisTime(
                 chartStats.coords[Math.floor(chartStats.coords.length / 2)].recordedAt,
@@ -396,7 +396,7 @@ function MvGrowthChart({
             x={chartStats.width - chartStats.padRight}
             y={chartStats.height - 8}
             textAnchor="end"
-            className="fill-[#777584] dark:fill-[#A19DB2] text-[10px]"
+            className="fill-[#5B576C] dark:fill-[#B4AFC9] text-[10px]"
           >
             {formatAxisTime(
               chartStats.coords[chartStats.coords.length - 1].recordedAt,
@@ -561,7 +561,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
                   DICE LIVE COUNT
                 </h1>
-                <p className="text-xs sm:text-sm text-[#6B687A] dark:text-[#A5A1B8] max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.75]">
                   ระบบติดตามยอดวิว Music Video อย่างเป็นทางการของวง DICE จาก YouTube Data API v3
                   อัปเดตอัตโนมัติทุก 60 วินาทีด้วยข้อมูลจริง
                 </p>
@@ -638,7 +638,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
               <Eye className="w-4 h-4 text-[#6D4AFF]" />
               <span>ภาพรวมยอดวิวทั้งหมด</span>
             </h2>
-            <span className="text-xs text-[#777584] dark:text-[#A19DB2]">
+            <span className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
               อัปเดตอัตโนมัติทุก {apiStatus?.syncIntervalSeconds ?? 60} วินาที
             </span>
           </div>
@@ -672,7 +672,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
             {/* Secondary Metrics Grid */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
               <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                   <span>จำนวน MV ที่ติดตาม</span>
                   <Film className="w-4 h-4 text-[#6D4AFF]" />
                 </div>
@@ -680,14 +680,14 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                   <p className="text-2xl sm:text-3xl font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8]">
                     {loading && !data ? '—' : formatNumber(summary?.totalTrackedMvs ?? 0)}
                   </p>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-1">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
                     รายการที่เปิดใช้งาน
                   </p>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                   <span>เพิ่มขึ้นจากรอบก่อน</span>
                   <TrendingUp className="w-4 h-4 text-emerald-500" />
                 </div>
@@ -705,14 +705,14 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                           summary?.totalViewsGain ?? 0
                         )}`}
                   </p>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-1">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
                     เทียบกับการตรวจรอบก่อนหน้า
                   </p>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] p-4 sm:p-5 flex flex-col justify-between gap-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                   <span>อัปเดตข้อมูลล่าสุด</span>
                   <Clock className="w-4 h-4 text-[#6D4AFF]" />
                 </div>
@@ -720,7 +720,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                   <p className="text-sm sm:text-base font-bold tabular-nums text-[#22212A] dark:text-[#F4F3F8] leading-snug">
                     {formatDateTimeTh(summary?.lastUpdatedAt)}
                   </p>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-1">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-1">
                     {apiStatus?.connected ? 'ซิงก์ตรงจาก YouTube' : 'ข้อมูลล่าสุดที่บันทึก'}
                   </p>
                 </div>
@@ -745,7 +745,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                 <Activity className="w-4 h-4 text-[#6D4AFF]" />
                 <span>กราฟสถิติการเติบโตของยอดวิว</span>
               </h2>
-              <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                 แสดงเฉพาะข้อมูล Snapshot จริงที่ระบบบันทึกไว้ (ไม่มีการจำลองตัวเลขย้อนหลัง)
               </p>
             </div>
@@ -854,7 +854,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                   ? 'ยังไม่มีรายการ Music Video ที่กำลังติดตามในระบบ'
                   : 'ไม่พบ Music Video ที่ตรงกับคำค้นหา'}
               </p>
-              <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] mx-auto leading-[1.7]">
                 {tracks.length === 0
                   ? 'ผู้ดูแลระบบสามารถเพิ่มลิงก์ YouTube MV หรือค้นหา MV ทางการจากช่อง DICE ได้ในหน้าแอดมิน'
                   : 'ลองล้างคำค้นหาเพื่อดูรายการ MV ทั้งหมด'}
@@ -903,7 +903,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                         <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug line-clamp-1">
                           {track.songTitle}
                         </h3>
-                        <p className="text-xs text-[#777584] dark:text-[#A19DB2] line-clamp-2 min-h-[2rem]">
+                        <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] line-clamp-2 min-h-[2rem]">
                           {track.mvTitle}
                         </p>
                       </div>
@@ -911,7 +911,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                       <div className="space-y-3">
                         <div className="flex items-end justify-between gap-2">
                           <div>
-                            <span className="block text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                            <span className="block text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               ยอดวิวปัจจุบัน
                             </span>
                             <p className="text-2xl sm:text-[28px] font-bold tracking-tight leading-tight text-[#22212A] dark:text-white">
@@ -923,7 +923,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums ${
                               track.viewsDelta > 0
                                 ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                : 'bg-[#F4F2FA] dark:bg-[#221D35] text-[#6B687A] dark:text-[#A5A1B8]'
+                                : 'bg-[#F4F2FA] dark:bg-[#221D35] text-[#5B576C] dark:text-[#B4AFC9]'
                             }`}
                           >
                             {track.viewsDelta > 0 ? `+${formatNumber(track.viewsDelta)}` : '0'}{' '}
@@ -933,7 +933,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
 
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="inline-flex items-center gap-1 text-[#6B687A] dark:text-[#A5A1B8]">
+                            <span className="inline-flex items-center gap-1 text-[#5B576C] dark:text-[#B4AFC9]">
                               <Target className="w-3.5 h-3.5 text-[#6D4AFF]" />
                               <span>เป้าหมาย {formatNumber(track.targetViews)}</span>
                             </span>
@@ -954,7 +954,7 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
                               style={{ width: `${progress}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] tabular-nums text-[#8A859C] dark:text-[#9C96B4]">
+                          <div className="flex items-center justify-between text-[11px] tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
                             <span>เริ่มนับ {formatNumber(baseViews)}</span>
                             <span>อีก {formatNumber(remainingViews)} วิว</span>
                           </div>
@@ -993,32 +993,32 @@ export function DiceMvViewCounterPage({ onNavigate }: DiceMvViewCounterPageProps
             >
               ข้อมูลการอัปเดตล่าสุด
             </h2>
-            <span className="text-xs font-medium text-[#777584] dark:text-[#A19DB2]">
+            <span className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
               แหล่งข้อมูล: YouTube Data API v3 (Server Central Cache)
             </span>
           </div>
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 text-xs sm:text-sm">
             <div>
-              <dt className="text-xs text-[#777584] dark:text-[#A19DB2]">ตรวจสอบล่าสุด</dt>
+              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ตรวจสอบล่าสุด</dt>
               <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
                 {formatDateTimeTh(apiStatus?.lastCheckedAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#777584] dark:text-[#A19DB2]">ซิงก์สำเร็จล่าสุด</dt>
+              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ซิงก์สำเร็จล่าสุด</dt>
               <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5 tabular-nums">
                 {formatDateTimeTh(apiStatus?.lastSuccessAt)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#777584] dark:text-[#A19DB2]">รอบเวลาการอัปเดต</dt>
+              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">รอบเวลาการอัปเดต</dt>
               <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5">
                 อัตโนมัติทุก {apiStatus?.syncIntervalSeconds ?? 60} วินาที
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#777584] dark:text-[#A19DB2]">ฐานข้อมูลจัดเก็บ</dt>
+              <dt className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">ฐานข้อมูลจัดเก็บ</dt>
               <dd className="font-semibold text-[#22212A] dark:text-[#F4F3F8] mt-0.5">
                 {apiStatus?.storageMode === 'firebase'
                   ? 'Firebase Firestore'

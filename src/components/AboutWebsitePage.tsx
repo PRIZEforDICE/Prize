@@ -1,6 +1,7 @@
 import { ArrowRight, Calendar, Dices, ExternalLink, Mail, Printer } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import { SiteSettings } from '../types/cms';
 import { resolveAppAssetUrl, resolveOptimizedImageUrl } from '../utils/assetUrl';
 import { DicePrismStrip } from './DiceMark';
@@ -111,7 +112,7 @@ function SectionHeading({
           <h2 className="text-lg sm:text-xl font-bold text-[#1B1A22] dark:text-[#F4F3F8] leading-snug">
             {isEn ? titleEn : titleTh}
           </h2>
-          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#7A7788] dark:text-[#9893AB]">
+          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
             {subEn}
           </p>
         </div>
@@ -123,6 +124,7 @@ function SectionHeading({
 export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps) {
   const { isEn } = useLanguage();
   const about = settings.aboutWebsite;
+  const { isArmed, handleBlockAction } = useTouchBlockPreview('about');
 
   const pageContent = usePageContent('about', {
     eyebrow: 'OFFICIAL INFORMATION DOCUMENT · PRIZEFORDICE.COM',
@@ -161,7 +163,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
       <div className="max-w-4xl mx-auto px-3.5 sm:px-6 space-y-5 sm:space-y-6">
         {/* Document Action Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="flex items-center gap-2.5 text-xs text-[#6B677B] dark:text-[#A19DB2]">
+          <div className="flex items-center gap-2.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
             <DicePrismStrip size="xs" />
             <span className="font-semibold tracking-wider text-[#4930A8] dark:text-[#C5B6FF]">
               PRIZEFORDICE.COM
@@ -239,18 +241,18 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
           {/* 3-Column Document Metadata Strip */}
           <dl className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAF3] dark:divide-[#262238] border-b border-[#ECEAF3] dark:border-[#262238] bg-[#FAF9FC] dark:bg-[#191625]">
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#7B7789] dark:text-[#9893AB]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                 ผู้จัดทำ / PUBLISHED BY
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8]">
                 PRIZE FOR DICE
               </dd>
-              <dd className="text-xs text-[#6D697B] dark:text-[#A19DB2]">
+              <dd className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn ? 'Independent Fan Website' : 'เว็บไซต์แฟนคลับอิสระ'}
               </dd>
             </div>
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#7B7789] dark:text-[#9893AB]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                 เว็บไซต์ / WEBSITE
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8]">
@@ -258,13 +260,13 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
               </dd>
             </div>
             <div className="px-5 sm:px-8 py-4 space-y-1">
-              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#7B7789] dark:text-[#9893AB]">
+              <dt className="text-[10px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                 ปรับปรุงล่าสุด / LAST UPDATED
               </dt>
               <dd className="text-xs sm:text-sm font-semibold text-[#1E1D26] dark:text-[#F4F3F8] tabular-nums">
                 10 ธันวาคม 2569
               </dd>
-              <dd className="text-xs text-[#6D697B] dark:text-[#A19DB2] tabular-nums">
+              <dd className="text-xs text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                 10 December 2026
               </dd>
             </div>
@@ -277,12 +279,12 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
               <h2 className="text-sm sm:text-base font-bold text-[#1B1A22] dark:text-[#F4F3F8]">
                 {isEn ? 'Welcome to PRIZE FOR DICE' : 'ยินดีต้อนรับสู่ PRIZE FOR DICE'}
               </h2>
-              <p className="text-xs sm:text-[14px] leading-relaxed text-[#454252] dark:text-[#CCC7DC]">
+              <p className="text-xs sm:text-[14px] leading-[1.75] text-[#3C394A] dark:text-[#D5D0E4]">
                 {isEn
                   ? 'PRIZE FOR DICE is an independent fan-made website built voluntarily by fans to support the artist group DICE under SONRAY MUSIC. Our goal is to gather news, updates, works, schedules, and stories related to DICE in one organized and accessible space for fans and the general public.'
                   : 'PRIZE FOR DICE คือเว็บไซต์แฟนคลับที่จัดทำขึ้นโดยอิสระจากความตั้งใจของแฟนคลับ เพื่อสนับสนุนศิลปินวง DICE ภายใต้การดูแลของ SONRAY MUSIC โดยมีเป้าหมายในการสร้างพื้นที่ที่รวบรวมข้อมูล ข่าวสาร ความเคลื่อนไหว ผลงาน และเรื่องราวต่าง ๆ ที่เกี่ยวข้องกับศิลปิน เพื่อให้แฟนคลับและบุคคลทั่วไปสามารถเข้าถึงข้อมูลได้อย่างสะดวกและเป็นระเบียบ'}
               </p>
-              <p className="text-xs sm:text-[14px] leading-relaxed text-[#454252] dark:text-[#CCC7DC]">
+              <p className="text-xs sm:text-[14px] leading-[1.75] text-[#3C394A] dark:text-[#D5D0E4]">
                 {isEn
                   ? 'This website was created out of genuine affection and dedication to support the artists, hoping to serve as a warm space for preserving memories, sharing encouragement, and creating meaningful experiences for fans.'
                   : 'เว็บไซต์แห่งนี้เกิดขึ้นจากความรักและความตั้งใจที่จะสนับสนุนศิลปิน โดยมุ่งหวังให้เป็นอีกหนึ่งพื้นที่ที่ช่วยเก็บรวบรวมความทรงจำ ส่งต่อกำลังใจ และสร้างประสบการณ์ที่ดีให้แก่แฟนคลับ'}
@@ -294,7 +296,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
               aria-label={isEn ? 'Document contents' : 'สารบัญ'}
               className="rounded-xl border border-[#ECEAF3] dark:border-[#262238] bg-[#FCFBFE] dark:bg-[#181523] p-5 sm:p-6 space-y-3"
             >
-              <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#6D687B] dark:text-[#9893AB]">
+              <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                 สารบัญ · CONTENTS
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
@@ -322,7 +324,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="General Information"
                 subEn="GENERAL INFORMATION"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'PRIZE FOR DICE (PRIZEFORDICE.COM) is an independent fan website built to support and share information and news about the artist group DICE under SONRAY MUSIC, operated entirely voluntarily by fans.'
@@ -344,7 +346,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Purpose & Mission"
                 subEn="PURPOSE & MISSION"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'PRIZE FOR DICE operates with the following objectives:'
@@ -388,7 +390,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Scope of Operations"
                 subEn="SCOPE OF OPERATIONS"
               />
-              <div className="space-y-4 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-4 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'The website comprises systems and sections developed to support following the artists, including:'
@@ -400,11 +402,19 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     <button
                       key={item.name}
                       type="button"
-                      onClick={() => onNavigate(item.href)}
+                      data-pfd-block={`about-scope-${item.name}`}
+                      data-touch-armed={isArmed(`about-scope-${item.name}`) ? 'true' : undefined}
+                      onClick={(e) =>
+                        handleBlockAction(
+                          `about-scope-${item.name}`,
+                          () => onNavigate(item.href),
+                          e
+                        )
+                      }
                       className="w-full text-left px-4 sm:px-5 py-3.5 bg-white dark:bg-[#15131E] hover:bg-[#F9F7FD] dark:hover:bg-[#1B1729] transition-colors grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-baseline cursor-pointer"
                     >
-                      <span className="sm:col-span-4 font-semibold text-xs sm:text-sm text-[#1E1D26] dark:text-[#F4F3F8]">
-                        {item.name}
+                      <span className="sm:col-span-4 font-semibold text-xs sm:text-sm text-[#1E1D26] dark:text-[#F4F3F8] leading-[1.45]">
+                        <span className="pfd-card-title">{item.name}</span>
                       </span>
                       <span className="sm:col-span-8 text-xs sm:text-sm text-[#4A4758] dark:text-[#C5C0D6]">
                         {isEn ? item.descEn : item.descTh}
@@ -429,7 +439,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Non-Profit Policy"
                 subEn="NON-PROFIT POLICY"
               />
-              <div className="space-y-4 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-4 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'PRIZE FOR DICE affirms that this website was created solely to support the artists and provide information for fans, with no intention of generating profit or personal/team revenue under any circumstances. For clarity, our policy states:'
@@ -469,7 +479,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Content Policy"
                 subEn="CONTENT POLICY"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'PRIZE FOR DICE prioritizes accuracy and appropriateness in all published information through the following guidelines:'
@@ -511,7 +521,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Copyright & Intellectual Property"
                 subEn="COPYRIGHT & INTELLECTUAL PROPERTY"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'Artist names, group names, logos, photographs, videos, music, and related works associated with DICE may constitute intellectual property belonging to the company, artists, photographers, producers, or respective rights holders.'
@@ -548,7 +558,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Independent Fan Website Disclaimer"
                 subEn="INDEPENDENT FAN WEBSITE DISCLAIMER"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'PRIZEFORDICE.COM is an independent fan website created and managed by fans. It is not an official website of the company or DICE, does not represent DICE or SONRAY MUSIC, claims no endorsement or sponsorship from the label, and has no involvement in internal management at SONRAY MUSIC.'
@@ -575,7 +585,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="User-Generated Content"
                 subEn="USER-GENERATED CONTENT"
               />
-              <div className="space-y-3 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'Where the website allows visitors to submit messages, photos, or content (such as stars and encouragement messages in A Little Galaxy for DICE), PRIZE FOR DICE reserves the right to review, moderate, hide, or remove content that is inappropriate, infringes rights, or violates our terms, prioritizing appropriateness, safety, and respect for others.'
@@ -597,7 +607,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 titleEn="Contact & Policy Updates"
                 subEn="CONTACT & POLICY UPDATES"
               />
-              <div className="space-y-4 text-sm sm:text-[15px] leading-relaxed text-[#434050] dark:text-[#CFCAD9] max-w-3xl">
+              <div className="space-y-4 text-sm sm:text-[15px] leading-[1.8] text-[#3C394A] dark:text-[#D5D0E4] max-w-[65ch]">
                 <p>
                   {isEn
                     ? 'If you find inaccurate details, inappropriate material, or content that may infringe rights, please contact the PRIZE FOR DICE team with details for review. We welcome feedback and will investigate promptly.'
@@ -606,7 +616,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
 
                 <dl className="rounded-xl border border-[#ECEAF3] dark:border-[#262238] divide-y divide-[#ECEAF3] dark:divide-[#262238] bg-[#FAF9FD] dark:bg-[#191625] overflow-hidden">
                   <div className="px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center">
-                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#7B7789] dark:text-[#9893AB]">
+                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                       EMAIL
                     </dt>
                     <dd className="sm:col-span-9">
@@ -620,7 +630,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                     </dd>
                   </div>
                   <div className="px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-center">
-                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#7B7789] dark:text-[#9893AB]">
+                    <dt className="sm:col-span-3 text-[11px] font-bold tracking-[0.14em] uppercase text-[#5B576C] dark:text-[#B4AFC9]">
                       WEBSITE
                     </dt>
                     <dd className="sm:col-span-9">
@@ -647,13 +657,13 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
 
             {/* Centered Closing Statement */}
             <div className="pt-8 border-t border-[#ECEAF3] dark:border-[#262238] text-center space-y-2 max-w-lg mx-auto">
-              <p className="text-xs text-[#7A7788] dark:text-[#9893AB]">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn ? 'With dedication to support DICE' : 'ด้วยความตั้งใจที่จะสนับสนุน DICE'}
               </p>
               <p className="text-xl sm:text-2xl font-bold tracking-tight text-[#141724] dark:text-white">
                 PRIZE FOR DICE
               </p>
-              <p className="text-xs text-[#6B677B] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                 {isEn
                   ? 'An independent fan website built with love, care, and voluntary dedication from fans.'
                   : 'เว็บไซต์แฟนคลับอิสระที่จัดทำขึ้นด้วยความรัก ความตั้งใจ และความสมัครใจของแฟนคลับ'}
@@ -693,7 +703,7 @@ export function AboutWebsitePage({ settings, onNavigate }: AboutWebsitePageProps
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#777584] dark:text-[#A19DB2]">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                 <button
                   type="button"
                   onClick={() => onNavigate('/')}

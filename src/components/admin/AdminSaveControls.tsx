@@ -146,24 +146,24 @@ export function AdminSaveBar({
       <div className="flex items-center gap-3 min-w-0">
         {isDirty ? (
           <>
-            <div className="w-8 h-8 rounded-lg bg-[#F1ECFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C5B6FF] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#F1ECFF] dark:bg-[#261E42] text-[#6D4AFF] dark:text-[#C5B6FF] flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#22212A] dark:text-[#F4F3F8]">
+              <p className="text-xs sm:text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8]">
                 มีการแก้ไขในฉบับร่างที่ยังไม่ได้เผยแพร่
               </p>
-              <p className="text-[11px] text-[#6F6B7E] dark:text-[#A19DB2] truncate">
+              <p className="text-xs text-[#5D5870] dark:text-[#B0AAC4] truncate">
                 {summaryText || 'กดปุ่ม “กดเซฟยืนยันบันทึกลงเว็บไซต์” เพื่ออัปเดตหน้าเว็บจริง'}
               </p>
             </div>
           </>
         ) : (
           <>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
-            <p className="text-xs text-[#6F6B7E] dark:text-[#A19DB2] tabular-nums">
+            <p className="text-xs sm:text-sm text-[#5D5870] dark:text-[#B0AAC4] tabular-nums">
               {savedLabel
                 ? `บันทึกลงเว็บไซต์ล่าสุดเมื่อ ${savedLabel} น.`
                 : 'ข้อมูลทั้งหมดตรงกับหน้าเว็บไซต์ปัจจุบันแล้ว'}

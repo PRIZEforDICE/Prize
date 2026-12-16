@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 
 interface PrizeGuidePageProps {
   onNavigate: (path: string) => void;
@@ -248,6 +249,7 @@ const SONRAY_EMAILS: SonrayEmailItem[] = [
 
 export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
   const { isEn } = useLanguage();
+  const { isArmed, handleBlockAction, handleExternalLinkAction } = useTouchBlockPreview('prize-guide');
   const [openDiceFaqIds, setOpenDiceFaqIds] = useState<string[]>([
     'faq-dice-members',
     'faq-dice-red-blue',
@@ -354,7 +356,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
             </div>
 
             {isEn && (
-              <p className="text-xs sm:text-sm text-[#777580] dark:text-[#9E99B0]">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                 Official User Guide presented in Thai by Nong Web-PRIZE.
               </p>
             )}
@@ -479,7 +481,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-            <p className="text-[15px] text-[#524F5E] dark:text-[#A9A3BF]">
+            <p className="text-[15px] text-[#5B576C] dark:text-[#B4AFC9]">
               อยากรู้จักประวัติและช่องทางติดตามของน้องไดซ์แต่ละคนเพิ่มเติมไหมค้าบ?
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
@@ -523,15 +525,36 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
               return (
                 <article
                   key={item.id}
-                  className="group rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#6D4AFF]/60 dark:hover:border-[#8B6EFF]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5"
+                  data-pfd-block={`guide-menu-${item.id}`}
+                  data-touch-armed={isArmed(`guide-menu-${item.id}`) ? 'true' : undefined}
+                  onClick={(e) =>
+                    handleBlockAction(
+                      `guide-menu-${item.id}`,
+                      () => onNavigate(item.href),
+                      e
+                    )
+                  }
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleBlockAction(
+                        `guide-menu-${item.id}`,
+                        () => onNavigate(item.href),
+                        e
+                      );
+                    }
+                  }}
+                  className="group rounded-2xl bg-white dark:bg-[#15131E] border border-[#E6E3EF] dark:border-[#282438] p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[#6D4AFF]/60 dark:hover:border-[#8B6EFF]/60 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 cursor-pointer"
                 >
                   <div className="space-y-4">
                     <div className="w-11 h-11 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="space-y-2">
-                      <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
-                        {item.title}
+                      <h3 className="text-base sm:text-lg font-bold leading-[1.45] pb-[2px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                        <span className="pfd-card-title">{item.title}</span>
                       </h3>
                       <p className="text-[15px] text-[#524F5E] dark:text-[#B8B3CC] leading-[1.75]">
                         {item.description}
@@ -540,14 +563,10 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   </div>
 
                   <div className="pt-2 border-t border-[#F3F1F7] dark:border-[#221E33]">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(item.href)}
-                      className="min-h-[40px] w-full inline-flex items-center justify-between text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF] hover:text-[#6D4AFF] transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF] rounded-lg"
-                    >
+                    <span className="min-h-[40px] w-full inline-flex items-center justify-between text-sm font-semibold text-[#5734E6] dark:text-[#C5B4FF] group-hover:text-[#6D4AFF] transition-colors duration-150">
                       <span>ไปยังเมนู</span>
                       <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                    </button>
+                    </span>
                   </div>
                 </article>
               );
@@ -578,7 +597,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     <div className="w-10 h-10 rounded-xl bg-[#F5F1FF] dark:bg-[#231C3E] text-[#6D4AFF] dark:text-[#B9A7FF] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="font-mono text-xs font-bold text-[#777580] dark:text-[#9E99B0] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                       0{step.stepNumber}
                     </span>
                   </div>
@@ -686,7 +705,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     YouTube Channels
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#777580] dark:text-[#A49FB8]">
+                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                     ช่อง YouTube ทางการสำหรับติดตาม MV และคอนเทนต์ของ DICE
                   </p>
                 </div>
@@ -699,13 +718,16 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     href={ch.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-pfd-block={`guide-yt-${ch.label}`}
+                    data-touch-armed={isArmed(`guide-yt-${ch.label}`) ? 'true' : undefined}
+                    onClick={(e) => handleExternalLinkAction(`guide-yt-${ch.label}`, e)}
                     className="group min-h-[58px] flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-[#F7F7FA] dark:hover:bg-[#191625] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
-                        {ch.label}
+                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                        <span className="pfd-card-title">{ch.label}</span>
                       </p>
-                      <p className="text-xs sm:text-sm text-[#777580] dark:text-[#A19DB2] truncate">
+                      <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] truncate">
                         {ch.subtitle}
                       </p>
                     </div>
@@ -725,7 +747,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                   <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     Streaming Platforms
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#777580] dark:text-[#A49FB8]">
+                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                     ฟังเพลงและสนับสนุนยอดสตรีมของน้องไดซ์ได้ทุกแพลตฟอร์ม
                   </p>
                 </div>
@@ -738,13 +760,16 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                     href={platform.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-pfd-block={`guide-stream-${platform.label}`}
+                    data-touch-armed={isArmed(`guide-stream-${platform.label}`) ? 'true' : undefined}
+                    onClick={(e) => handleExternalLinkAction(`guide-stream-${platform.label}`, e)}
                     className="group min-h-[60px] flex items-center justify-between gap-2.5 rounded-xl bg-white dark:bg-[#110F19] border border-[#E6E3EF] dark:border-[#262236] px-4 py-3 hover:border-[#6D4AFF] dark:hover:border-[#8B6EFF] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D4AFF]"
                   >
                     <div className="min-w-0">
-                      <p className="text-[15px] font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
-                        {platform.label}
+                      <p className="text-[15px] font-semibold leading-[1.45] pb-[1px] text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
+                        <span className="pfd-card-title">{platform.label}</span>
                       </p>
-                      <p className="text-xs text-[#777580] dark:text-[#A19DB2] truncate">
+                      <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] truncate">
                         {platform.subtitle}
                       </p>
                     </div>
@@ -765,7 +790,7 @@ export function PrizeGuidePage({ onNavigate }: PrizeGuidePageProps) {
                 <h3 className="text-base sm:text-lg font-bold text-[#22212A] dark:text-[#F4F3F8]">
                   SONRAY MUSIC Emails
                 </h3>
-                <p className="text-xs sm:text-sm text-[#777580] dark:text-[#A49FB8]">
+                <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
                   อีเมลสำหรับติดต่อโปรเจกต์แฟนคลับ ข้อมูลศิลปิน และงานธุรกิจกับค่าย SONRAY MUSIC
                 </p>
               </div>

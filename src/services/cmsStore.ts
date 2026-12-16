@@ -124,6 +124,19 @@ function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
       m.id !== 'nav-memory-chain' &&
       m.href !== '/memory-chain'
   );
+  const hasBlog = filtered.some(
+    (m) => m.id === 'nav-blog' || m.href === '/blog'
+  );
+  if (!hasBlog) {
+    filtered.push({
+      id: 'nav-blog',
+      label: 'BLOG',
+      href: '/blog',
+      order: 2,
+      isVisible: true,
+      hasMegaMenu: false,
+    });
+  }
   const hasPrizeGuide = filtered.some(
     (m) => m.id === 'nav-prize-guide' || m.href === '/prize-guide'
   );
@@ -132,7 +145,7 @@ function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
       id: 'nav-prize-guide',
       label: 'คู่มือพี่ไพรซ์',
       href: '/prize-guide',
-      order: 4,
+      order: 5,
       isVisible: true,
       hasMegaMenu: false,
     });
@@ -152,7 +165,7 @@ function normalizeTopMenus(rawMenus: NavMenuItem[]): NavMenuItem[] {
           id: 'nav-extension',
           label: 'Extension',
           href: '/extension',
-          order: 7,
+          order: 8,
           isVisible: true,
           hasMegaMenu: false,
         },
@@ -832,16 +845,38 @@ export const cmsStore = {
   saveDicePicks: (items: DiceRollPick[]) => writeValue('dicePicks', items),
   resetDicePicks: () => removeKey(KEYS.dicePicks, defaultDicePicks),
 
-  // 4. News (merged with persisted likes & views)
+  // 4. News (merged with persisted likes, views, and editorial reader fields)
   getNews: () => {
     const list = readArray<NewsItem>(KEYS.news, newsItems);
+    const seedById = new Map(newsItems.map((seed) => [seed.id, seed]));
+    const existingIds = new Set(list.map((item) => item.id));
+    const looksLikeLegacySeedOnly =
+      list.length <= 5 && list.every((item) => seedById.has(item.id));
+    const combined = looksLikeLegacySeedOnly
+      ? [...list, ...newsItems.filter((seed) => !existingIds.has(seed.id))]
+      : list;
     const overlay = readEngagementOverlay().news;
-    return list.map((item) => {
+    return combined.map((item) => {
+      const seed = seedById.get(item.id);
       const m = overlay[item.id];
       return {
+        ...seed,
         ...item,
-        likesCount: m ? m.likesCount : item.likesCount ?? 0,
-        viewsCount: m ? m.viewsCount : item.viewsCount ?? 0,
+        storyLabel: item.storyLabel ?? seed?.storyLabel ?? 'THE STORY',
+        watermarkText: item.watermarkText ?? seed?.watermarkText,
+        subtitleHeading: item.subtitleHeading ?? seed?.subtitleHeading,
+        inlineImage: item.inlineImage ?? seed?.inlineImage ?? item.coverImage,
+        inlineImageCredit: item.inlineImageCredit ?? seed?.inlineImageCredit ?? 'Cr. Unkown',
+        lyricsBlock: item.lyricsBlock ?? seed?.lyricsBlock,
+        icymiTitle: item.icymiTitle ?? seed?.icymiTitle,
+        icymiQuote: item.icymiQuote ?? seed?.icymiQuote,
+        bullets: item.bullets ?? seed?.bullets,
+        authorInitial:
+          item.authorInitial ??
+          seed?.authorInitial ??
+          (item.author?.trim()?.[0]?.toUpperCase() || 'P'),
+        likesCount: m ? m.likesCount : item.likesCount ?? seed?.likesCount ?? 0,
+        viewsCount: m ? m.viewsCount : item.viewsCount ?? seed?.viewsCount ?? 0,
       };
     });
   },

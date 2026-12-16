@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import {
   OFFICIAL_DICE_STREAMING_LINKS,
   OFFICIAL_DICE_YOUTUBE_CHANNELS,
@@ -197,6 +198,7 @@ export function DicePages({
 
   const brandLogoPlates = getBrandLogoPlates(isEn);
   const shadeConcepts = getShadeConcepts(isEn);
+  const { isArmed, handleBlockAction } = useTouchBlockPreview(subPage);
   const pageContent = usePageContent('dice', {
     eyebrow: 'DICE · SONRAY MUSIC (TADA Entertainment)',
     heading: isEn ? "Welcome to DICE's Story, P'PRIZE" : 'มาทำความรู้จักกับน้องไดซ์ (DICE) กันค้าบ',
@@ -287,7 +289,7 @@ export function DicePages({
                         : 'ความหมายและตัวตนของน้องไดซ์ (About DICE)'
                       : pageContent.heading}
               </h1>
-              <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                 {pageContent.subtitle}
               </p>
             </div>
@@ -296,7 +298,7 @@ export function DicePages({
           <dl className="lg:col-span-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#F8F5FF]/85 dark:bg-[#171326]/85 backdrop-blur-md border border-[#E6E3EF]/85 dark:border-[#282438]">
             {facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-[11px] sm:text-xs text-[#777584] dark:text-[#A19DB2]">{fact.label}</dt>
+                <dt className="text-[11px] sm:text-xs text-[#5B576C] dark:text-[#B4AFC9]">{fact.label}</dt>
                 <dd className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] mt-1 tabular-nums">
                   {fact.value}
                 </dd>
@@ -326,7 +328,7 @@ export function DicePages({
         {/* Admin-uploaded cover & gallery images for the active DICE sub-page */}
         {subPage !== 'hub' && activeCategoryMedia.length > 0 && (
           <div className="space-y-2.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? `${activeBlock?.label} Visuals` : `ภาพประกอบหมวด ${activeBlock?.label}`}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -392,7 +394,15 @@ export function DicePages({
                 <button
                   key={block.slug}
                   type="button"
-                  onClick={() => onNavigate(block.href)}
+                  data-pfd-block={`dice-hub-${block.slug}`}
+                  data-touch-armed={isArmed(`dice-hub-${block.slug}`) ? 'true' : undefined}
+                  onClick={(e) =>
+                    handleBlockAction(
+                      `dice-hub-${block.slug}`,
+                      () => onNavigate(block.href),
+                      e
+                    )
+                  }
                   className="group relative overflow-hidden text-left rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] hover:border-[#6D4AFF] flex flex-col justify-between transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 shadow-xs cursor-pointer"
                 >
                   <span
@@ -424,8 +434,10 @@ export function DicePages({
                       <p className={`text-[11px] font-semibold tracking-wider ${palette.accent}`}>
                         {block.englishLabel}
                       </p>
-                      <h2 className="text-xl font-bold mt-1">{block.label}</h2>
-                      <p className="text-sm text-[#777584] dark:text-[#A19DB2] mt-1.5 leading-relaxed">
+                      <h2 className="text-xl font-bold leading-[1.45] pb-[2px] mt-1 group-hover:text-[#6D4AFF] dark:group-hover:text-[#D5C9FF] transition-colors">
+                        <span className="pfd-card-title">{block.label}</span>
+                      </h2>
+                      <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.7] max-w-[65ch]">
                         {block.description}
                       </p>
                     </div>
@@ -440,12 +452,12 @@ export function DicePages({
         {subPage === 'members' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs sm:text-sm font-medium text-[#656278] dark:text-[#B4AFC7]">
+              <p className="text-xs sm:text-sm font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn
                   ? `All ${members.length} Members · Click portrait to enlarge or click hashtag to copy`
                   : `สมาชิกทั้งหมด ${members.length} คน · กดที่รูปภาพเพื่อขยายหรือกดแฮชแท็กเพื่อคัดลอก`}
               </p>
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F8F5FF] dark:bg-[#191529] border border-[#E6E3EF] dark:border-[#282438] text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F8F5FF] dark:bg-[#191529] border border-[#E6E3EF] dark:border-[#282438] text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn ? 'Member data as of March 17, 2024' : 'ข้อมูลสมาชิก ณ วันที่ 17 มีนาคม 2024'}
               </span>
             </div>
@@ -614,9 +626,9 @@ export function DicePages({
                         <h2 className="text-xl font-bold text-[#22212A] dark:text-[#F4F3F8] pt-1">
                           {member.stageName}
                         </h2>
-                        <p className="text-xs sm:text-[13px] leading-relaxed text-[#656278] dark:text-[#B4AFC7]">
+                        <p className="text-xs sm:text-[13px] leading-[1.65] text-[#5B576C] dark:text-[#B4AFC9]">
                           {member.thaiName}
-                          <span className="block text-xs text-[#777584] dark:text-[#9691A8]">
+                          <span className="block text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                             ({member.fullName})
                           </span>
                         </p>
@@ -640,7 +652,7 @@ export function DicePages({
 
                       <dl className="grid grid-cols-2 gap-3.5 p-4 rounded-2xl bg-[#FAF8FF] dark:bg-[#191529] border border-[#EAE6F5] dark:border-[#2C2644]">
                         <div className="space-y-0.5">
-                          <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                          <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                             {isEn ? 'Birthday' : 'วันเกิด'}
                           </dt>
                           <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
@@ -649,7 +661,7 @@ export function DicePages({
                         </div>
                         {member.trainingStartDate && (
                           <div className="space-y-0.5">
-                            <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                            <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Trainee Since' : 'เริ่มเทรนนิ่ง'}
                             </dt>
                             <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
@@ -659,7 +671,7 @@ export function DicePages({
                         )}
                         {(member.weight || member.height) && (
                           <div className="space-y-0.5">
-                            <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                            <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Weight / Height' : 'น้ำหนัก / ส่วนสูง'}
                             </dt>
                             <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
@@ -669,7 +681,7 @@ export function DicePages({
                         )}
                         {(member.bloodType || member.zodiac) && (
                           <div className="space-y-0.5">
-                            <dt className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                            <dt className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                               {isEn ? 'Blood / Zodiac' : 'กรุ๊ปเลือด / ราศี'}
                             </dt>
                             <dd className="text-[13px] font-semibold text-[#22212A] dark:text-[#F4F3F8] leading-snug">
@@ -680,9 +692,9 @@ export function DicePages({
                       </dl>
 
                       {member.education && (
-                        <div className="flex items-start gap-2.5 rounded-2xl bg-[#F7F6FB] dark:bg-[#191527] px-3.5 py-2.5 text-xs text-[#5E5B6E] dark:text-[#B4AFC7]">
+                        <div className="flex items-start gap-2.5 rounded-2xl bg-[#F7F6FB] dark:bg-[#191527] px-3.5 py-2.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                           <GraduationCap className="w-4 h-4 text-[#6D4AFF] dark:text-[#B9A7FF] shrink-0 mt-0.5" />
-                          <span className="leading-relaxed">{member.education}</span>
+                          <span className="leading-[1.7]">{member.education}</span>
                         </div>
                       )}
                     </div>
@@ -740,7 +752,7 @@ export function DicePages({
                   <h3 className="text-lg font-bold mt-1">
                     {isEn ? '789TRAINEE & “789 SURVIVAL”' : 'เด็กฝึก 789TRAINEE และเวที “789 SURVIVAL”'}
                   </h3>
-                  <p className="text-sm text-[#777584] dark:text-[#A19DB2] mt-1.5 leading-relaxed">
+                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
                     {isEn
                       ? 'All 10 members began as trainees in the 789TRAINEE project in late 2022 and competed in the “789 SURVIVAL” program. Even after missing the first debut lineup (BUS), they continued training together relentlessly until earning the chance to debut as a brand-new group.'
                       : 'สมาชิกทั้ง 10 คนเริ่มต้นจากการเป็นเด็กฝึกหัดในโปรเจกต์ 789TRAINEE ตั้งแต่ช่วงปลายปี 2565 และเข้าร่วมแข่งขันในรายการเซอร์ไววัล “789 SURVIVAL” แม้จะไม่ได้เป็นผู้ชนะในไลน์อัปแรก (วง BUS) แต่ทั้งหมดได้ฝึกฝนและพัฒนาศักยภาพร่วมกันต่อ จนได้รับโอกาสฟอร์มวงใหม่ขึ้นมา'}
@@ -756,7 +768,7 @@ export function DicePages({
                       ? 'DICE Name Reveal & DICE DEBUT SHOWCASE (Mar 19, 2024)'
                       : 'ประกาศชื่อวง DICE และ DICE DEBUT SHOWCASE (19 มี.ค. 2567)'}
                   </h3>
-                  <p className="text-sm text-[#777584] dark:text-[#A19DB2] mt-1.5 leading-relaxed">
+                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
                     {isEn
                       ? 'SONRAY MUSIC officially unveiled the group name DICE on March 1, 2024, symbolizing “dice” that only roll forward with excitement and multidimensional possibilities. DICE DEBUT SHOWCASE followed on March 19, 2024 with their debut single “Mona Lisa” and a viral tribute medley honoring senior T-POP icons.'
                       : 'ค่าย SONRAY MUSIC ประกาศชื่อวง DICE อย่างเป็นทางการเมื่อวันที่ 1 มีนาคม 2567 สื่อถึง “ลูกเต๋า” ที่เมื่อถูกทอยออกไปแล้วจะมีแต่ก้าวเดินไปข้างหน้าพร้อมความตื่นเต้นและหลากหลายมิติ จากนั้นจัดงานเปิดตัว DICE DEBUT SHOWCASE ในวันที่ 19 มีนาคม 2567 พร้อมปล่อยซิงเกิลแรก “Mona Lisa” และโชว์เมดเลย์เพลงเดบิวต์ของศิลปิน T-POP รุ่นพี่เพื่อเป็นการให้เกียรติจนสร้างเสียงฮือฮา'}
@@ -772,7 +784,7 @@ export function DicePages({
                       ? 'Studio Album “POSSIBILITIES” & 1st Anniversary Fan Concert'
                       : 'สตูดิโออัลบั้ม “POSSIBILITIES” และแฟนคอนเสิร์ตครบรอบ 1 ปี'}
                   </h3>
-                  <p className="text-sm text-[#777584] dark:text-[#A19DB2] mt-1.5 leading-relaxed">
+                  <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1.5 leading-[1.75] max-w-[65ch]">
                     {isEn
                       ? 'DICE steadily released hit singles culminating in their 9-track 1st Studio Album “POSSIBILITIES” (September 1, 2025) alongside their 1st anniversary fan concert DICE Year One: Birthday but with DICE, sparking viral buzz for their signature stage-play segments.'
                       : 'วงปล่อยผลงานอย่างต่อเนื่องจนรวบรวมเป็นอัลบั้มเต็มชุดแรกชื่อ “POSSIBILITIES” (ปล่อย 1 กันยายน 2568, รวม 9 เพลง) พร้อมจัดแฟนคอนเสิร์ตครบรอบ 1 ปี DICE Year One: Birthday but with DICE ที่สร้างไวรัลจากช่วงการแสดงละครเวทีตามสไตล์ของวง'}
@@ -788,7 +800,7 @@ export function DicePages({
                   <h3 className="text-lg font-bold">
                     {isEn ? 'Expansion to Arena Stages & Full Concerts' : 'การเติบโตสู่เวทีใหญ่และคอนเสิร์ตเต็มรูปแบบ'}
                   </h3>
-                  <ul className="space-y-2.5 text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed list-disc pl-5">
+                  <ul className="space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch] list-disc pl-5">
                     <li>
                       <strong className="text-[#22212A] dark:text-[#F4F3F8]">
                         {isEn ? 'March 2026:' : 'มีนาคม 2569:'}
@@ -843,7 +855,7 @@ export function DicePages({
                       : 'โลโก้ใหม่ สัญลักษณ์ของการเติบโต ทั้งในด้านความสามารถและตัวตนที่ชัดเจนของสมาชิกทั้ง 10 คน'}
                   </h2>
 
-                  <div className="space-y-3.5 text-sm sm:text-[15px] text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                  <div className="space-y-3.5 text-sm sm:text-[15px] text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                     {isEn ? (
                       <>
                         <p>
@@ -896,7 +908,7 @@ export function DicePages({
                   <h3 className="text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     {isEn ? 'Meaning of PRIZE & Platform Philosophy' : 'ความหมายของ PRIZE และแนวคิดของเว็บไซต์'}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                     {isEn
                       ? 'PRIZE is DICE’s official fandom name — representing the cherished reward of every journey. PRIZE FOR DICE was created under the motto “Every Roll Has a Story. Every Story Has a Beginning.” to preserve every chapter, schedule, and release in one place.'
                       : 'PRIZE (ไพรซ์) คือชื่อแฟนคลับอย่างเป็นทางการของวง DICE ที่เปรียบเสมือนรางวัลอันล้ำค่าของการเดินทาง เว็บไซต์ PRIZE FOR DICE จึงถูกสร้างขึ้นภายใต้แนวคิด “Every Roll Has a Story. Every Story Has a Beginning.” เพื่อเก็บรวบรวมเรื่องราว ตารางงาน และผลงานทุกบทของ DICE ไว้ด้วยกัน'}
@@ -970,7 +982,7 @@ export function DicePages({
                 <h2 className="text-xl sm:text-2xl font-bold text-[#22212A] dark:text-[#F4F3F8]">
                   {isEn ? 'Design Concept Behind the Two Shades of DICE' : 'แนวคิดการออกแบบอัตลักษณ์สองเฉดสีของ DICE'}
                 </h2>
-                <p className="text-sm text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
                   {isEn
                     ? 'Click any Grid System or concept sheet below to inspect it at full resolution.'
                     : 'กดที่ภาพโครงสร้าง Grid System และแนวคิดการออกแบบแต่ละภาพเพื่อเปิดดูความละเอียดเต็ม'}
@@ -995,7 +1007,7 @@ export function DicePages({
                         </h3>
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                         {shade.description}
                       </p>
 
@@ -1119,7 +1131,7 @@ export function DicePages({
               <div className="space-y-1 text-[11px]">
                 {OFFICIAL_SONRAY_EMAILS.map((em) => (
                   <div key={em.id} className="flex items-center justify-between gap-2">
-                    <span className="text-[#777584] dark:text-[#A19DB2] truncate">{em.department}</span>
+                    <span className="text-[#5B576C] dark:text-[#B4AFC9] truncate">{em.department}</span>
                     <a
                       href={`mailto:${em.email}`}
                       className="font-mono font-medium text-[#4930A8] dark:text-[#C5B6FF] hover:underline shrink-0"
@@ -1133,7 +1145,7 @@ export function DicePages({
           </div>
 
           <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+            <span className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Official Group Hashtags:' : 'แฮชแท็กหลักของวง:'}
             </span>
             {OFFICIAL_DICE_TAGS.map((tag) => (
@@ -1150,7 +1162,7 @@ export function DicePages({
           </div>
 
           <div className="pt-3 border-t border-[#E6E3EF] dark:border-[#282438] flex flex-wrap items-center justify-between gap-2.5">
-            <span className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+            <span className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Explore More DICE Sections:' : 'สำรวจข้อมูล DICE เพิ่มเติม:'}
             </span>
             <div className="flex flex-wrap items-center gap-2">

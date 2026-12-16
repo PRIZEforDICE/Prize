@@ -1,6 +1,7 @@
 import { Calendar, HelpCircle, Newspaper, PlayCircle, Search, User } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { useTouchBlockPreview } from '../hooks/useTouchBlockPreview';
 import {
   contentRepository,
   getLoadedEnTranslations,
@@ -28,6 +29,7 @@ export function SearchPage({
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<TabKey>('all');
   const [enReady, setEnReady] = useState(() => Boolean(getLoadedEnTranslations()));
+  const { isArmed, handleBlockAction } = useTouchBlockPreview(`${activeTab}-${query}`);
 
   useEffect(() => {
     if (enReady) return;
@@ -77,7 +79,7 @@ export function SearchPage({
           <h1 className="text-xl sm:text-3xl font-bold tracking-tight">
             {isEn ? "Search Anything DICE with Nong Web-PRIZE" : 'อยากหาอะไรเกี่ยวกับน้องไดซ์ น้องเว็บไพรซ์ช่วยค้นหาให้ค้าบ'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+          <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
             {isEn
               ? 'Search news, #DICESCHEDULE events, songs, albums, shows, and all 10 members in one place.'
               : 'พิมพ์หาข่าวสาร ตารางงาน #DICESCHEDULE เพลง อัลบั้ม หรือชื่อเมมเบอร์ทั้ง 10 คนได้เลยค้าบ'}
@@ -102,7 +104,7 @@ export function SearchPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#777584] dark:text-[#A19DB2]">
+            <span className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? 'Popular:' : 'คำค้นยอดนิยม:'}
             </span>
             {suggestions.map((term) => (
@@ -138,7 +140,7 @@ export function SearchPage({
         {/* Results */}
         <div className="space-y-6">
           {total === 0 ? (
-            <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center text-sm text-[#777584] dark:text-[#A19DB2]">
+            <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] p-12 text-center text-sm text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn ? `No results found for “${query}”` : `ไม่พบข้อมูลที่ตรงกับ “${query}”`}
             </div>
           ) : (
@@ -146,7 +148,7 @@ export function SearchPage({
               {(activeTab === 'all' || activeTab === 'schedules') &&
                 results.schedules.length > 0 && (
                   <div className="space-y-2.5">
-                    <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                    <h2 className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                       {isEn ? 'Schedule' : 'ตารางงาน'} ({results.schedules.length})
                     </h2>
                     <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
@@ -154,13 +156,23 @@ export function SearchPage({
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => onSelectSchedule(item)}
+                          data-pfd-block={`search-sched-${item.id}`}
+                          data-touch-armed={isArmed(`search-sched-${item.id}`) ? 'true' : undefined}
+                          onClick={(e) =>
+                            handleBlockAction(
+                              `search-sched-${item.id}`,
+                              () => onSelectSchedule(item),
+                              e
+                            )
+                          }
                           className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                         >
                           <Calendar className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
                           <div>
-                            <p className="text-sm font-semibold">{item.title}</p>
-                            <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5 tabular-nums">
+                            <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
+                              <span className="pfd-card-title">{item.title}</span>
+                            </p>
+                            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 tabular-nums">
                               {item.dayNumber} {item.monthShort} · {item.timeDisplay} · {item.relatedArtist}
                             </p>
                           </div>
@@ -172,7 +184,7 @@ export function SearchPage({
 
               {(activeTab === 'all' || activeTab === 'news') && results.news.length > 0 && (
                 <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                  <h2 className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'News' : 'ข่าวสาร'} ({results.news.length})
                   </h2>
                   <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
@@ -180,13 +192,23 @@ export function SearchPage({
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => onSelectNews(item)}
+                        data-pfd-block={`search-news-${item.id}`}
+                        data-touch-armed={isArmed(`search-news-${item.id}`) ? 'true' : undefined}
+                        onClick={(e) =>
+                          handleBlockAction(
+                            `search-news-${item.id}`,
+                            () => onSelectNews(item),
+                            e
+                          )
+                        }
                         className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                       >
                         <Newspaper className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                          <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
+                            <span className="pfd-card-title">{item.title}</span>
+                          </p>
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                             {item.category} · {item.displayDate}
                           </p>
                         </div>
@@ -198,7 +220,7 @@ export function SearchPage({
 
               {(activeTab === 'all' || activeTab === 'works') && results.works.length > 0 && (
                 <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                  <h2 className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Works' : 'ผลงาน'} ({results.works.length})
                   </h2>
                   <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
@@ -206,13 +228,23 @@ export function SearchPage({
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => onSelectWork(item)}
+                        data-pfd-block={`search-work-${item.id}`}
+                        data-touch-armed={isArmed(`search-work-${item.id}`) ? 'true' : undefined}
+                        onClick={(e) =>
+                          handleBlockAction(
+                            `search-work-${item.id}`,
+                            () => onSelectWork(item),
+                            e
+                          )
+                        }
                         className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                       >
                         <PlayCircle className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                          <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
+                            <span className="pfd-card-title">{item.title}</span>
+                          </p>
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                             {item.category} · {item.durationOrFormat}
                           </p>
                         </div>
@@ -224,7 +256,7 @@ export function SearchPage({
 
               {(activeTab === 'all' || activeTab === 'artists') && results.artists.length > 0 && (
                 <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                  <h2 className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'DICE Members' : 'สมาชิก DICE'} ({results.artists.length})
                   </h2>
                   <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
@@ -232,15 +264,25 @@ export function SearchPage({
                       <button
                         key={member.id}
                         type="button"
-                        onClick={() => onNavigate('/dice/members')}
+                        data-pfd-block={`search-member-${member.id}`}
+                        data-touch-armed={isArmed(`search-member-${member.id}`) ? 'true' : undefined}
+                        onClick={(e) =>
+                          handleBlockAction(
+                            `search-member-${member.id}`,
+                            () => onNavigate('/dice/members'),
+                            e
+                          )
+                        }
                         className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                       >
                         <User className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-sm font-semibold">
-                            {member.stageName} — {member.thaiName}
+                          <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
+                            <span className="pfd-card-title">
+                              {member.stageName} — {member.thaiName}
+                            </span>
                           </p>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                             {member.position} · {isEn ? 'Birthday' : 'วันเกิด'} {member.birthday}
                           </p>
                         </div>
@@ -252,7 +294,7 @@ export function SearchPage({
 
               {(activeTab === 'all' || activeTab === 'faqs') && results.faqs.length > 0 && (
                 <div className="space-y-2.5">
-                  <h2 className="text-xs font-semibold text-[#777584] dark:text-[#A19DB2]">
+                  <h2 className="text-xs font-semibold text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Help & FAQ' : 'คำถามที่พบบ่อย (FAQ)'} ({results.faqs.length})
                   </h2>
                   <div className="rounded-2xl border border-[#E6E3EF] dark:border-[#282438] bg-white dark:bg-[#15131E] divide-y divide-[#E6E3EF] dark:divide-[#282438]">
@@ -260,15 +302,25 @@ export function SearchPage({
                       <button
                         key={faq.id}
                         type="button"
-                        onClick={() => onNavigate('/help')}
+                        data-pfd-block={`search-faq-${faq.id}`}
+                        data-touch-armed={isArmed(`search-faq-${faq.id}`) ? 'true' : undefined}
+                        onClick={(e) =>
+                          handleBlockAction(
+                            `search-faq-${faq.id}`,
+                            () => onNavigate('/help'),
+                            e
+                          )
+                        }
                         className="w-full p-4 flex items-start gap-3 text-left hover:bg-[#F8F5FF] dark:hover:bg-[#1E1933] transition-colors cursor-pointer"
                       >
                         <HelpCircle className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold">
-                            {isEn ? faq.questionEn?.trim() || faq.question : faq.question}
+                          <p className="text-sm font-semibold leading-[1.45] pb-[1px]">
+                            <span className="pfd-card-title">
+                              {isEn ? faq.questionEn?.trim() || faq.question : faq.question}
+                            </span>
                           </p>
-                          <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5 line-clamp-2">
+                          <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 line-clamp-2">
                             {isEn ? faq.answerEn?.trim() || faq.answer : faq.answer}
                           </p>
                         </div>

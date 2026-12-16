@@ -135,7 +135,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
           <h1 className="text-xl sm:text-4xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
             {pageContent.heading}
           </h1>
-          <p className="text-xs sm:text-base text-[#6E6A7C] dark:text-[#A19DB2] max-w-2xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.75]">
             {pageContent.subtitle}
           </p>
 
@@ -190,7 +190,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                         {item.title}
                       </h3>
                     </div>
-                    <p className="text-xs text-[#6E6A7C] dark:text-[#B4AFC8] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7]">
                       {item.desc}
                     </p>
                   </div>
@@ -260,7 +260,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
                         transition={{ duration: 0.2 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 sm:px-6 pb-5 pt-1 pl-[68px] text-xs sm:text-sm text-[#6E6A7C] dark:text-[#B4AFC8] leading-relaxed">
+                        <div className="px-5 sm:px-6 pb-5 pt-1 pl-[68px] text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                           {faq.a}
                         </div>
                       </motion.div>
@@ -281,9 +281,9 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             </h2>
           </div>
 
-          <ul className="space-y-2.5 text-xs sm:text-sm text-[#6E6A7C] dark:text-[#B4AFC8] leading-relaxed">
+          <ul className="space-y-3 text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
             <li className="flex items-start gap-2">
-              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#6D4AFF] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#6D4AFF] shrink-0" />
               <span>
                 {isEn
                   ? 'Recommended browsers: Use Safari on iPhone/iPad and Google Chrome on Android for the smoothest sign-in, media saving, and PWA app installation. If you opened a link inside LINE, Instagram, X, or Facebook, choose "Open in Safari / Chrome" first.'
@@ -291,7 +291,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#0EA5E9] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0EA5E9] shrink-0" />
               <span>
                 {isEn
                   ? 'Shortcut: On desktop, press Ctrl + K (or Cmd + K on Mac) anywhere on the site to open quick search across news, schedules, works, and members.'
@@ -299,11 +299,11 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
               </span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#F43F5E] shrink-0" />
+              <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#F43F5E] shrink-0" />
               <span>
                 {isEn
-                  ? 'Offline & live updates: Static app screens stay ready even on unstable connections, while news, #DICESCHEDULE, and Gallery always fetch fresh updates directly from the server when online.'
-                  : 'การทำงานเมื่อเน็ตช้าหรือออฟไลน์: หากสัญญาณขาดหาย ระบบจะแสดงหน้าแจ้งสถานะออฟไลน์ที่ปลอดภัย และเมื่อกลับมาออนไลน์ ข้อมูลข่าวสาร ตารางงาน และคลังภาพจะอัปเดตข้อมูลล่าสุดให้อัตโนมัติ'}
+                  ? 'Offline & live updates: Static app screens stay ready even on unstable connections, while news, #DICESCHEDULE, and artist information always fetch fresh updates directly from the server when online.'
+                  : 'การทำงานเมื่อเน็ตช้าหรือออฟไลน์: หากสัญญาณขาดหาย ระบบจะแสดงหน้าแจ้งสถานะออฟไลน์ที่ปลอดภัย และเมื่อกลับมาออนไลน์ ข้อมูลข่าวสาร ตารางงาน และข้อมูลศิลปินจะอัปเดตข้อมูลล่าสุดให้อัตโนมัติ'}
               </span>
             </li>
           </ul>
@@ -366,7 +366,7 @@ export function HelpPage({ settings, onNavigate }: HelpPageProps) {
             <h2 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
               {isEn ? 'Official PRIZE FOR DICE Channels' : 'ช่องทางติดต่อและติดตาม PRIZE FOR DICE'}
             </h2>
-            <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Follow updates or send direct feedback through our social channels and support email.'
                 : 'ติดตามอัปเดตข่าวสารเว็บไซต์ หรือติดต่อสอบถามเพิ่มเติมผ่านช่องทางหลักของเรา'}

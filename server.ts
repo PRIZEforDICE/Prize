@@ -3368,30 +3368,56 @@ async function startServer() {
       .catch(() => {});
   };
 
-  // Automatic Multi-Language Translation Endpoint (Instant Phrasebook + Gemini + MyMemory + GTX fallback)
+  // Automatic Multi-Language Translation Endpoint (Instant Phrasebook + Concurrent Context-Aware Gemini + MyMemory + GTX fallback)
   app.post('/api/translate', async (req: Request, res: Response) => {
     try {
       const clientIp = req.ip || 'unknown';
-      if (!checkFanUploadRateLimit(`translate:${clientIp}`, 180, 5 * 60 * 1000)) {
+      if (!checkFanUploadRateLimit(`translate:${clientIp}`, 240, 5 * 60 * 1000)) {
         res.status(429).json({ error: 'RATE_LIMITED', translations: {}, untranslated: [] });
         return;
       }
 
-      const body = req.body as { targetLang?: unknown; texts?: unknown };
-      const targetLang = typeof body?.targetLang === 'string' ? body.targetLang.trim().toLowerCase() : '';
+      const body = req.body as {
+        targetLang?: unknown;
+        texts?: unknown;
+        items?: unknown;
+      };
+      const targetLang =
+        typeof body?.targetLang === 'string' ? body.targetLang.trim().toLowerCase() : '';
       const langName = SUPPORTED_TRANSLATE_LANGS.get(targetLang);
       if (!langName || targetLang === 'th') {
         res.status(400).json({ error: 'UNSUPPORTED_LANGUAGE', translations: {} });
         return;
       }
 
-      const rawTexts = Array.isArray(body?.texts)
-        ? body.texts
-            .filter((t): t is string => typeof t === 'string')
-            .map((t) => t.trim())
-            .filter((t) => t.length >= 2 && t.length <= 1200)
-        : [];
-      const uniqueTexts = Array.from(new Set(rawTexts)).slice(0, 40);
+      const contextMap = new Map<string, string>();
+      const rawTexts: string[] = [];
+
+      if (Array.isArray(body?.items)) {
+        for (const entry of body.items) {
+          if (!entry || typeof entry !== 'object') continue;
+          const rawText = (entry as { text?: unknown }).text;
+          const rawCtx = (entry as { context?: unknown }).context;
+          if (typeof rawText !== 'string') continue;
+          const trimmed = rawText.trim();
+          if (trimmed.length < 2 || trimmed.length > 1200) continue;
+          rawTexts.push(trimmed);
+          if (typeof rawCtx === 'string' && rawCtx.trim() && !contextMap.has(trimmed)) {
+            contextMap.set(trimmed, rawCtx.trim().slice(0, 64));
+          }
+        }
+      }
+
+      if (Array.isArray(body?.texts)) {
+        for (const t of body.texts) {
+          if (typeof t !== 'string') continue;
+          const trimmed = t.trim();
+          if (trimmed.length < 2 || trimmed.length > 1200) continue;
+          rawTexts.push(trimmed);
+        }
+      }
+
+      const uniqueTexts = Array.from(new Set(rawTexts)).slice(0, 80);
       if (uniqueTexts.length === 0) {
         res.json({ ok: true, targetLang, translations: {}, untranslated: [] });
         return;
@@ -3426,17 +3452,31 @@ async function startServer() {
       const availableGeminiModels = getAvailableGeminiModels();
       if (missing.length > 0 && apiKey && availableGeminiModels.length > 0) {
         const ai = getGeminiClient(apiKey);
-        const GEMINI_BATCH = 25;
+        const GEMINI_BATCH = 30;
+        const chunks: string[][] = [];
         for (let offset = 0; offset < missing.length; offset += GEMINI_BATCH) {
-          const chunk = missing.slice(offset, offset + GEMINI_BATCH);
-          const payloadPrompt =
-            `Translate the following UI/editorial strings accurately and naturally into ${langName}, keeping the exact original tone, meaning, and formatting as closely as possible.\n` +
-            `STRICT GLOSSARY RULES (NEVER translate or alter these terms/symbols):\n` +
-            `- Keep brand/group/member names verbatim: PRIZE FOR DICE, PRIZE, DICE, DICERED, DICEBLUE, SONRAY MUSIC, TADA Entertainment, TADA Labels, DICE.SONRAY, DICETUBE, DOCUMENTARY OF DICE, MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, FRAME.\n` +
-            `- Keep all @handles, #hashtags, URLs, emails, and numbers intact.\n` +
-            `Input JSON array:\n${JSON.stringify(chunk.map((text, index) => ({ index, text })))}`;
+          chunks.push(missing.slice(offset, offset + GEMINI_BATCH));
+        }
 
-          for (const modelName of availableGeminiModels) {
+        const translateGeminiChunk = async (chunk: string[]) => {
+          const payloadItems = chunk.map((text, index) => {
+            const ctx = contextMap.get(text);
+            return ctx ? { index, context: ctx, text } : { index, text };
+          });
+          const payloadPrompt =
+            `You are a senior localization translator for PRIZE FOR DICE (official fan hub for Thai T-POP boy group DICE under SONRAY MUSIC).\n` +
+            `Translate every string accurately and naturally into ${langName}.\n` +
+            `CONTEXT & PLAUSIBILITY RULES:\n` +
+            `- Evaluate each item's UI "context" tag and surrounding meaning to pick the most likely, natural, domain-accurate phrasing (avoid awkward word-for-word translation).\n` +
+            `- Disambiguate short Thai words by context: e.g. in schedule context "งาน" -> "Event"/"Events"; in fanbase context "บ้าน" -> "Fanbase"/"Fansite"; "รวม" -> "All"/"Directory"; "ทอย" -> "Roll"; "ผลงาน" -> "Works"/"Discography"; "ประกาศ" -> "Announcement"; "ฉบับร่าง" -> "Draft".\n` +
+            `- Adapt friendly Thai particles/tone (e.g. ค้าบ, น้า, นะค้าบ, จ้า, เลย) into warm, polite, natural ${langName} without weird literal artifacts.\n` +
+            `- Preserve punctuation, line breaks, counts, dates, placeholders, @handles, #hashtags, URLs, emails, and numbers.\n` +
+            `STRICT GLOSSARY (keep verbatim or exact standard transliteration):\n` +
+            `- Keep untouched: PRIZE FOR DICE, PRIZE, DICE, DICERED, DICEBLUE, SONRAY MUSIC, TADA Entertainment, TADA Labels, DICE.SONRAY, DICETUBE, DOCUMENTARY OF DICE, MIN, ALEX, JAY, APO, JISANG, OBO, CHEESE, MADDOC, OTTO, FRAME.\n` +
+            `- "พี่ไพรซ์" -> "P'PRIZE" (or friendly equivalent), "น้องเว็บไพรซ์" -> "Nong Web-PRIZE", "น้องไดซ์" -> "DICE", "ซันเรย์" -> "SONRAY".\n` +
+            `Input JSON array:\n${JSON.stringify(payloadItems)}`;
+
+          for (const modelName of getAvailableGeminiModels()) {
             try {
               const response = await withTimeout(
                 ai.models.generateContent({
@@ -3496,20 +3536,33 @@ async function startServer() {
             } catch (err) {
               noteGeminiModelCooldown(modelName, err);
               if (!isGeminiQuotaError(err)) {
-                // Try next model on model/timeout error as well
                 continue;
               }
             }
           }
-        }
+        };
+
+        // Run up to 2 Gemini chunks in parallel for fast full-page translation
+        const GEMINI_CONCURRENCY = 2;
+        let chunkCursor = 0;
+        const geminiWorker = async () => {
+          while (chunkCursor < chunks.length) {
+            const idx = chunkCursor;
+            chunkCursor += 1;
+            await translateGeminiChunk(chunks[idx]);
+          }
+        };
+        await Promise.all(
+          Array.from({ length: Math.min(GEMINI_CONCURRENCY, chunks.length) }, () => geminiWorker())
+        );
       }
 
       // Server-side MyMemory fallback (works reliably from cloud server IPs across all 8 languages)
       const stillMissingForMyMemory = missing.filter((t) => !translations[t]);
       if (stillMissingForMyMemory.length > 0 && Date.now() >= serverMyMemoryCooldownUntilMs) {
         const mmTarget = targetLang === 'zh' ? 'zh-CN' : targetLang;
-        const mmSlice = stillMissingForMyMemory.slice(0, 24);
-        const MM_CONCURRENCY = 5;
+        const mmSlice = stillMissingForMyMemory.slice(0, 32);
+        const MM_CONCURRENCY = 6;
         let mmCursor = 0;
         let mmRateLimited = false;
         const mmWorker = async () => {
@@ -3526,7 +3579,7 @@ async function startServer() {
                 text
               )}&langpair=${encodeURIComponent(`${mmSource}|${mmTarget}`)}`;
               const resp = await fetch(mmUrl, {
-                signal: AbortSignal.timeout(4500),
+                signal: AbortSignal.timeout(4000),
                 headers: { Accept: 'application/json' },
               });
               if (resp.status === 429) {
@@ -3573,33 +3626,45 @@ async function startServer() {
       const stillMissingForServer = missing.filter((t) => !translations[t]);
       if (stillMissingForServer.length > 0 && Date.now() >= serverGtxCooldownUntilMs) {
         const gtxTarget = targetLang === 'zh' ? 'zh-CN' : targetLang;
-        for (const text of stillMissingForServer.slice(0, 12)) {
-          try {
-            const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
-              gtxTarget
-            )}&dt=t&q=${encodeURIComponent(text)}`;
-            const resp = await fetch(gtxUrl, { signal: AbortSignal.timeout(3000) });
-            if (resp.status === 429) {
-              serverGtxCooldownUntilMs = Date.now() + 5 * 60_000;
-              break;
-            }
-            if (!resp.ok) continue;
-            const json = (await resp.json()) as unknown;
-            if (Array.isArray(json) && Array.isArray(json[0])) {
-              const tr = decodeBasicHtmlEntitiesServer(
-                (json[0] as unknown[])
-                  .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
-                  .join('')
-              ).trim();
-              if (tr && !isUntranslatedIdentity(text, tr, targetLang)) {
-                translations[text] = tr;
-                newEntries[text] = tr;
+        const gtxSlice = stillMissingForServer.slice(0, 18);
+        let gtxCursor = 0;
+        let gtxLimited = false;
+        const gtxWorker = async () => {
+          while (gtxCursor < gtxSlice.length && !gtxLimited) {
+            const idx = gtxCursor;
+            gtxCursor += 1;
+            const text = gtxSlice[idx];
+            try {
+              const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(
+                gtxTarget
+              )}&dt=t&q=${encodeURIComponent(text)}`;
+              const resp = await fetch(gtxUrl, { signal: AbortSignal.timeout(3000) });
+              if (resp.status === 429) {
+                gtxLimited = true;
+                serverGtxCooldownUntilMs = Date.now() + 5 * 60_000;
+                break;
               }
+              if (!resp.ok) continue;
+              const json = (await resp.json()) as unknown;
+              if (Array.isArray(json) && Array.isArray(json[0])) {
+                const tr = decodeBasicHtmlEntitiesServer(
+                  (json[0] as unknown[])
+                    .map((part) => (Array.isArray(part) && typeof part[0] === 'string' ? part[0] : ''))
+                    .join('')
+                ).trim();
+                if (tr && !isUntranslatedIdentity(text, tr, targetLang)) {
+                  translations[text] = tr;
+                  newEntries[text] = tr;
+                }
+              }
+            } catch {
+              // Continue cleanly; client browser GTX fallback handles any remainder
             }
-          } catch {
-            // Continue cleanly; client browser GTX fallback handles any remainder
           }
-        }
+        };
+        await Promise.all(
+          Array.from({ length: Math.min(4, gtxSlice.length) }, () => gtxWorker())
+        );
       }
 
       persistTranslationCacheDelta(targetLang, newEntries);

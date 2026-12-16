@@ -102,132 +102,124 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
   };
 
   return (
-    <section id="top" className="relative pt-[72px] sm:pt-28 pb-4 sm:pb-10">
-      <motion.div
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-        className="max-w-7xl mx-auto px-3.5 sm:px-6 space-y-3 sm:space-y-3.5"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onFocusCapture={() => setIsPaused(true)}
-        onBlurCapture={() => setIsPaused(false)}
+    <section
+      id="top"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={() => setIsPaused(false)}
+      className="relative w-full h-[100svh] min-h-[520px] max-h-[1080px] overflow-hidden bg-[#120D22] select-none touch-pan-y"
+    >
+      <h1 className="sr-only">
+        PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
+      </h1>
+
+      {/* Edge-to-Edge Responsive Full-Screen Slide Track */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={resetBannerPointer}
+        className="relative w-full h-full overflow-hidden"
       >
-        <h1 className="sr-only">
-          PRIZE FOR DICE — รวมข่าวสาร ตารางงาน และข้อมูลวง DICE (SONRAY MUSIC) โดยแฟนคลับ
-        </h1>
+        <motion.div
+          animate={{ x: `-${safeIndex * 100}%` }}
+          transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+          style={{ willChange: 'transform' }}
+          className="flex w-full h-full"
+        >
+          {banners.map((banner, idx) => {
+            const isExternal = banner.linkUrl.startsWith('http');
+            const safeHref = isSafeHttpOrRelativeUrl(banner.linkUrl) ? banner.linkUrl : '/';
+            const isVideo = isVideoMediaUrl(banner.image);
+            const isCurrent = idx === safeIndex;
+            const shouldAttachVideo = isCurrent;
+            const directUrl = resolveAppAssetUrl(banner.image);
+            const fastBannerUrl = resolveOptimizedImageUrl(banner.image, 1600);
+            const bannerSrcSet = resolveOptimizedImageSrcSet(banner.image, 1600);
 
-        {/* Ambient Layered Purple Halo Behind 16:9 Banner */}
-        <div className="relative">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 sm:-inset-5 rounded-[2rem] opacity-65 dark:opacity-40"
-            style={{
-              background:
-                'radial-gradient(ellipse at 50% 45%, rgba(109,74,255,0.28) 0%, rgba(185,167,255,0.18) 50%, transparent 78%)',
-            }}
-          />
-
-          {/* Pure 16:9 Continuous Smooth Slide Track (Pre-mounted slides, GPU translate3d) */}
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={resetBannerPointer}
-            className="relative rounded-3xl overflow-hidden border border-[#E6E3EF] dark:border-[#342C54] bg-[#140F26] aspect-[16/9] shadow-[0_28px_70px_-18px_rgba(73,48,168,0.28)] dark:shadow-[0_32px_80px_-18px_rgba(0,0,0,0.75)] ring-1 ring-white/50 dark:ring-white/10 select-none touch-pan-y"
-          >
-            <motion.div
-              animate={{ x: `-${safeIndex * 100}%` }}
-              transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-              style={{ willChange: 'transform' }}
-              className="flex w-full h-full"
-            >
-              {banners.map((banner, idx) => {
-                const isExternal = banner.linkUrl.startsWith('http');
-                const safeHref = isSafeHttpOrRelativeUrl(banner.linkUrl) ? banner.linkUrl : '/';
-                const isVideo = isVideoMediaUrl(banner.image);
-                const isCurrent = idx === safeIndex;
-                const shouldAttachVideo = isCurrent;
-                const directUrl = resolveAppAssetUrl(banner.image);
-                const fastBannerUrl = resolveOptimizedImageUrl(banner.image, 1280);
-                const bannerSrcSet = resolveOptimizedImageSrcSet(banner.image, 1280);
-
-                return (
-                  <a
-                    key={banner.id}
-                    href={safeHref}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    tabIndex={isCurrent ? 0 : -1}
-                    aria-hidden={!isCurrent}
+            return (
+              <a
+                key={banner.id}
+                href={safeHref}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                tabIndex={isCurrent ? 0 : -1}
+                aria-hidden={!isCurrent}
+                aria-label={banner.imageAlt}
+                onClick={(e) => {
+                  if (didSwipe.current) {
+                    e.preventDefault();
+                    didSwipe.current = false;
+                    return;
+                  }
+                  if (!isExternal && onNavigateInternal) {
+                    e.preventDefault();
+                    onNavigateInternal(safeHref);
+                  }
+                }}
+                className="relative w-full h-full shrink-0 block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF]"
+              >
+                {isVideo ? (
+                  <video
+                    ref={(el) => {
+                      videoRefs.current[banner.id] = el;
+                    }}
+                    src={shouldAttachVideo ? directUrl : undefined}
                     aria-label={banner.imageAlt}
-                    onClick={(e) => {
-                      if (didSwipe.current) {
-                        e.preventDefault();
-                        didSwipe.current = false;
-                        return;
-                      }
-                      if (!isExternal && onNavigateInternal) {
-                        e.preventDefault();
-                        onNavigateInternal(safeHref);
+                    muted
+                    autoPlay={isCurrent}
+                    loop
+                    playsInline
+                    preload={isCurrent ? 'metadata' : 'none'}
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
+                  />
+                ) : (
+                  <img
+                    src={fastBannerUrl}
+                    srcSet={bannerSrcSet}
+                    sizes={bannerSrcSet ? '100vw' : undefined}
+                    alt={banner.imageAlt}
+                    referrerPolicy="no-referrer"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : 'low'}
+                    decoding="async"
+                    draggable={false}
+                    onError={(e) => {
+                      const img = e.currentTarget;
+                      if (img.dataset.fallbackApplied !== '1' && directUrl && img.src !== directUrl) {
+                        img.dataset.fallbackApplied = '1';
+                        img.removeAttribute('srcset');
+                        img.src = directUrl;
                       }
                     }}
-                    className="relative w-full h-full shrink-0 block group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6D4AFF]"
-                  >
-                    {isVideo ? (
-                      <video
-                        ref={(el) => {
-                          videoRefs.current[banner.id] = el;
-                        }}
-                        src={shouldAttachVideo ? directUrl : undefined}
-                        aria-label={banner.imageAlt}
-                        muted
-                        autoPlay={isCurrent}
-                        loop
-                        playsInline
-                        preload={isCurrent ? 'metadata' : 'none'}
-                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                      />
-                    ) : (
-                      <img
-                        src={fastBannerUrl}
-                        srcSet={bannerSrcSet}
-                        sizes={bannerSrcSet ? '(max-width: 768px) 96vw, 1280px' : undefined}
-                        alt={banner.imageAlt}
-                        referrerPolicy="no-referrer"
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        fetchPriority={idx === 0 ? 'high' : 'low'}
-                        decoding="async"
-                        draggable={false}
-                        onError={(e) => {
-                          const img = e.currentTarget;
-                          if (img.dataset.fallbackApplied !== '1' && directUrl && img.src !== directUrl) {
-                            img.dataset.fallbackApplied = '1';
-                            img.removeAttribute('srcset');
-                            img.src = directUrl;
-                          }
-                        }}
-                        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                      />
-                    )}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#6D4AFF]/10 via-transparent to-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                  </a>
-                );
-              })}
-            </motion.div>
-          </div>
-        </div>
+                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.012]"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </motion.div>
 
-        {/* External Slide Controls with Auto-Slide Play/Pause */}
-        {banners.length > 1 && (
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2] tabular-nums">
+        {/* Subtle Top & Bottom Scrims for Floating Pill Navbar & Slide Controls Contrast */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 sm:h-40 bg-gradient-to-b from-black/45 via-black/15 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 sm:h-44 bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+        />
+      </div>
+
+      {/* Overlay Glass Slide Controls */}
+      {banners.length > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-7 z-20 px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <span className="pointer-events-auto inline-flex items-center px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/15 text-xs font-medium text-white/90 tabular-nums">
               {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
             </span>
 
-            <div className="flex items-center gap-2">
+            <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 px-2 py-1.5 rounded-full bg-black/40 backdrop-blur-md border border-white/15">
               <button
                 type="button"
                 onClick={() => setIsPaused((p) => !p)}
@@ -240,7 +232,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                       ? 'เล่นสไลด์อัตโนมัติ'
                       : 'หยุดสไลด์ชั่วคราว'
                 }
-                className="w-9 h-9 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
               </button>
@@ -248,7 +240,7 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                 type="button"
                 onClick={handlePrev}
                 aria-label={isEn ? 'Previous banner' : 'แบนเนอร์ก่อนหน้า'}
-                className="w-9 h-9 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -261,8 +253,8 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                     aria-label={isEn ? `Select banner ${idx + 1}` : `เลือกแบนเนอร์ ${idx + 1}`}
                     className={`h-1.5 rounded-full transition-[width,background-color,box-shadow] duration-300 cursor-pointer ${
                       idx === safeIndex
-                        ? 'w-7 bg-[#6D4AFF] shadow-[0_0_10px_rgba(109,74,255,0.6)]'
-                        : 'w-1.5 bg-[#DFD6FF] dark:bg-[#322952] hover:bg-[#6D4AFF]/50'
+                        ? 'w-7 bg-white shadow-[0_0_10px_rgba(255,255,255,0.65)]'
+                        : 'w-1.5 bg-white/45 hover:bg-white/75'
                     }`}
                   />
                 ))}
@@ -271,14 +263,14 @@ export function HeroBanner({ banners, onNavigateInternal }: HeroBannerProps) {
                 type="button"
                 onClick={handleNext}
                 aria-label={isEn ? 'Next banner' : 'แบนเนอร์ถัดไป'}
-                className="w-9 h-9 rounded-full border border-[#DFD6FF]/85 dark:border-[#392E63] bg-[#EFEAFF] dark:bg-[#251D40] text-[#4930A8] dark:text-[#EFEAFF] hover:bg-[#E4DBFF] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
-        )}
-      </motion.div>
+        </div>
+      )}
     </section>
   );
 }

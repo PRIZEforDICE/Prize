@@ -171,7 +171,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
           <h1 className="text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
             {heading}
           </h1>
-          <p className="text-xs sm:text-base text-[#777584] dark:text-[#A19DB2] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
             {subtitle}
           </p>
         </motion.div>
@@ -198,7 +198,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                     <Mail className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium text-[#777584] dark:text-[#A19DB2]">
+                    <p className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9]">
                       Email
                     </p>
                     <p className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] truncate">
@@ -236,7 +236,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
               </div>
 
               <div className="pt-2 border-t border-[#E6E3EF] dark:border-[#282438] space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777584] dark:text-[#A19DB2]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9]">
                   {isEn ? 'Official Social Media' : 'ช่องทางโซเชียลมีเดียของเว็บไซต์'}
                 </p>
                 <div className="space-y-1.5">
@@ -414,7 +414,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                 ? 'Official DICE Channels & SONRAY MUSIC Contacts'
                 : 'ช่องทางติดตาม DICE & ติดต่อ SONRAY MUSIC'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+            <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Official YouTube channels, streaming platforms, social media, and SONRAY MUSIC agency emails.'
                 : 'รวมช่องทางติดตาม DICE อย่างเป็นทางการ ทั้ง YouTube, แพลตฟอร์มสตรีมมิ่ง และอีเมลติดต่อค่าย SONRAY MUSIC ค้าบ'}
@@ -432,7 +432,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                   <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     YouTube Channels
                   </h3>
-                  <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Official MV & DICE video channels' : 'ช่อง YouTube ทางการของค่ายและวง DICE'}
                   </p>
                 </div>
@@ -450,7 +450,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                       <p className="text-xs sm:text-sm font-semibold text-[#22212A] dark:text-[#F4F3F8] group-hover:text-[#6D4AFF] dark:group-hover:text-[#B9A7FF] transition-colors">
                         {ch.label}
                       </p>
-                      <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] truncate">
+                      <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] truncate">
                         {ch.handle}
                       </p>
                     </div>
@@ -470,7 +470,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                   <h3 className="text-xs sm:text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
                     Streaming Platforms
                   </h3>
-                  <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn ? 'Listen to DICE on music platforms' : 'ฟังเพลงของน้องไดซ์ได้ทุกแพลตฟอร์ม'}
                   </p>
                 </div>
@@ -496,7 +496,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
 
           {/* Official DICE Socials strip */}
           <div className="pt-2 border-t border-[#ECE9F4] dark:border-[#252136] flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#777584] dark:text-[#A19DB2] mr-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5B576C] dark:text-[#B4AFC9] mr-1">
               DICE Official:
             </span>
             {OFFICIAL_DICE_SOCIAL_LINKS.map((link) => (
@@ -542,7 +542,7 @@ export function ContactPage({ settings, onNavigate }: ContactPageProps) {
                         {item.email}
                       </a>
                       {item.note && (
-                        <p className="text-[11px] text-[#777584] dark:text-[#A19DB2] leading-snug pt-0.5">
+                        <p className="text-[11px] text-[#5B576C] dark:text-[#B4AFC9] leading-snug pt-0.5">
                           {item.note}
                         </p>
                       )}

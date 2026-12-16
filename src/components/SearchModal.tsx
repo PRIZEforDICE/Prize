@@ -135,13 +135,13 @@ export function SearchModal({
                     ? 'Search news, #DICESCHEDULE, songs, works, or members...'
                     : 'ค้นหาข่าวสาร ตารางงาน DICE ผลงาน หรือสมาชิก...'
                 }
-                className="w-full bg-transparent text-sm sm:text-base text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#777584] dark:placeholder:text-[#A19DB2] focus:outline-none"
+                className="w-full bg-transparent text-sm sm:text-base text-[#22212A] dark:text-[#F4F3F8] placeholder:text-[#5B576C] dark:placeholder:text-[#B4AFC9] focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
-                  className="text-xs text-[#777584] hover:text-[#22212A] dark:hover:text-[#F4F3F8] px-2 py-1 cursor-pointer"
+                  className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] hover:text-[#22212A] dark:hover:text-[#F4F3F8] px-2 py-1 cursor-pointer"
                 >
                   {isEn ? 'Clear' : 'ล้าง'}
                 </button>
@@ -160,7 +160,7 @@ export function SearchModal({
             <div className="px-5 py-3 bg-[#F7F7FA] dark:bg-[#110F19] border-b border-[#E6E3EF] dark:border-[#282438] space-y-2.5">
               {!query && (
                 <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-                  <span className="text-xs text-[#777584] dark:text-[#A19DB2] shrink-0">
+                  <span className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] shrink-0">
                     {isEn ? 'Suggested:' : 'คำค้นแนะนำ:'}
                   </span>
                   {suggestions.map((term) => (
@@ -201,7 +201,7 @@ export function SearchModal({
                   <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8]">
                     {isEn ? `No results found for “${query}”` : `ไม่พบข้อมูลที่ตรงกับ “${query}”`}
                   </p>
-                  <p className="text-xs text-[#777584] dark:text-[#A19DB2]">
+                  <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                     {isEn
                       ? 'Try searching by song title, event venue, or a DICE member name.'
                       : 'ลองค้นหาด้วยชื่อเพลง สถานที่จัดงาน หรือชื่อสมาชิก DICE'}
@@ -211,7 +211,7 @@ export function SearchModal({
                 <>
                   {(activeTab === 'all' || activeTab === 'news') && results.news.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
+                      <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] px-2">
                         {isEn ? 'News & Announcements' : 'ข่าวสารและประกาศ'}
                       </p>
                       {results.news.map((item) => (
@@ -229,7 +229,7 @@ export function SearchModal({
                             <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                               {item.title}
                             </p>
-                            <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                               {item.category} · {item.displayDate}
                             </p>
                           </div>
@@ -241,7 +241,7 @@ export function SearchModal({
                   {(activeTab === 'all' || activeTab === 'schedules') &&
                     results.schedules.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
+                        <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] px-2">
                           {isEn ? 'Schedule' : 'ตารางงาน'}
                         </p>
                         {results.schedules.map((item) => (
@@ -259,7 +259,7 @@ export function SearchModal({
                               <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                                 {item.title}
                               </p>
-                              <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5 tabular-nums">
+                              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 tabular-nums">
                                 {item.dayNumber} {item.monthShort} · {item.timeDisplay} · {item.relatedArtist}
                               </p>
                             </div>
@@ -270,7 +270,7 @@ export function SearchModal({
 
                   {(activeTab === 'all' || activeTab === 'works') && results.works.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
+                      <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] px-2">
                         {isEn ? 'Works & Media' : 'ผลงานและสื่อ'}
                       </p>
                       {results.works.map((item) => (
@@ -288,7 +288,7 @@ export function SearchModal({
                             <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                               {item.title}
                             </p>
-                            <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                               {item.category} · {item.durationOrFormat}
                             </p>
                           </div>
@@ -300,7 +300,7 @@ export function SearchModal({
                   {(activeTab === 'all' || activeTab === 'artists') &&
                     results.artists.length > 0 && (
                       <div className="space-y-2">
-                        <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
+                        <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] px-2">
                           {isEn ? 'Artist Members' : 'ข้อมูลศิลปิน'}
                         </p>
                         {results.artists.map((member) => (
@@ -318,7 +318,7 @@ export function SearchModal({
                               <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8]">
                                 {member.stageName} ({member.thaiName})
                               </p>
-                              <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5">
+                              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5">
                                 {member.position} · {isEn ? 'Birthday' : 'วันเกิด'} {member.birthday}
                               </p>
                             </div>
@@ -329,7 +329,7 @@ export function SearchModal({
 
                   {(activeTab === 'all' || activeTab === 'faqs') && results.faqs.length > 0 && (
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#777584] dark:text-[#A19DB2] px-2">
+                      <p className="text-xs font-medium text-[#5B576C] dark:text-[#B4AFC9] px-2">
                         {isEn ? 'Help & FAQ' : 'คำถามที่พบบ่อย (FAQ)'}
                       </p>
                       {results.faqs.map((faq) => (
@@ -347,7 +347,7 @@ export function SearchModal({
                             <p className="text-sm font-medium text-[#22212A] dark:text-[#F4F3F8] line-clamp-1">
                               {isEn ? faq.questionEn?.trim() || faq.question : faq.question}
                             </p>
-                            <p className="text-xs text-[#777584] dark:text-[#A19DB2] mt-0.5 line-clamp-1">
+                            <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9] mt-0.5 line-clamp-1">
                               {isEn ? faq.answerEn?.trim() || faq.answer : faq.answer}
                             </p>
                           </div>
@@ -360,7 +360,7 @@ export function SearchModal({
             </div>
 
             <div className="px-5 py-3 bg-[#F7F7FA] dark:bg-[#110F19] border-t border-[#E6E3EF] dark:border-[#282438] flex items-center justify-between text-xs">
-              <span className="text-[#777584] dark:text-[#A19DB2]">
+              <span className="text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn ? (
                   <>
                     Press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#1C182B] border border-[#E6E3EF] dark:border-[#282438]">Esc</kbd> to close

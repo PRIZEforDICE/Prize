@@ -502,7 +502,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
               {pageContent.heading}
             </h2>
             {pageContent.subtitle && (
-              <p className="text-xs sm:text-sm text-[#777584] dark:text-[#A19DB2]">
+              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
                 {pageContent.subtitle}
               </p>
             )}
@@ -617,7 +617,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                 <span>{isEn ? 'ROLL 2 DICE' : 'ทอยลูกเต๋า 2 ลูก · ROLL 2 DICE'}</span>
                 <Sparkles className="w-3.5 h-3.5" />
               </button>
-              <p className="flex items-center justify-center gap-1.5 text-xs text-[#6A6778] dark:text-[#A5A0B8]">
+              <p className="flex items-center justify-center gap-1.5 text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                 <Move3d className="w-3.5 h-3.5 text-[#6D4AFF] dark:text-[#B9A7FF]" />
                 <span>
                   {isEn
@@ -684,7 +684,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                       {current.title}
                     </h3>
 
-                    <p className="text-sm sm:text-[15px] text-[#5F5B70] dark:text-[#B4AFC8] leading-relaxed">
+                    <p className="text-sm sm:text-[15px] text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75]">
                       {current.note}
                     </p>
                   </div>
@@ -711,7 +711,7 @@ export function DiceRollGimmick({ picks, onNavigate }: DiceRollGimmickProps) {
                       </button>
                     )}
 
-                    <span className="text-[11px] font-mono tabular-nums text-[#777584] dark:text-[#A19DB2]">
+                    <span className="text-xs font-mono tabular-nums text-[#5B576C] dark:text-[#B4AFC9]">
                       {String(safeIndex + 1).padStart(2, '0')} / {String(activePicks.length).padStart(2, '0')}
                     </span>
                   </div>

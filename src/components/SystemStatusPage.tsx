@@ -382,7 +382,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
               <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-[#22212A] dark:text-[#F4F3F8]">
                 {pageContent.heading}
               </h1>
-              <p className="text-xs sm:text-sm text-[#6E6A7C] dark:text-[#A19DB2] max-w-2xl leading-relaxed">
+              <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] max-w-[65ch] leading-[1.7]">
                 {pageContent.subtitle}
               </p>
             </div>
@@ -494,7 +494,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     <h3 className="text-sm font-bold text-[#22212A] dark:text-[#F4F3F8]">
                       {svc.title}
                     </h3>
-                    <p className="text-xs text-[#6E6A7C] dark:text-[#A19DB2] mt-1 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] mt-1 leading-[1.7]">
                       {svc.desc}
                     </p>
                   </div>
@@ -527,7 +527,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                 <p className="text-xl font-bold text-[#6D4AFF] dark:text-[#C5B6FF] tabular-nums">
                   {typeof tile.value === 'number' ? tile.value.toLocaleString() : '—'}
                 </p>
-                <p className="text-[11px] text-[#6E6A7C] dark:text-[#A19DB2] mt-1">
+                <p className="text-[11px] font-medium text-[#5B576C] dark:text-[#B4AFC9] mt-1">
                   {tile.label}
                 </p>
               </div>
@@ -548,7 +548,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                   {isEn ? 'Announcement Center' : 'ศูนย์ประกาศเว็บไซต์ (Announcement Center)'}
                 </h2>
               </div>
-              <p className="text-xs text-[#6E6A7C] dark:text-[#A19DB2]">
+              <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
                 {isEn
                   ? 'Platform notices, system updates, maintenance windows, and reopening status.'
                   : 'ติดตามประกาศข่าวสารเว็บไซต์ อัปเดตระบบ แจ้งเหตุขัดข้อง ปิดปรับปรุง และแจ้งกลับมาเปิดให้บริการ'}
@@ -583,7 +583,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
           </div>
 
           {activeNotices.length === 0 ? (
-            <div className="rounded-2xl bg-[#FAF9FC] dark:bg-[#191625] border border-[#EAE6F6] dark:border-[#2B2542] p-6 text-center text-xs text-[#777584] dark:text-[#A19DB2]">
+            <div className="rounded-2xl bg-[#FAF9FC] dark:bg-[#191625] border border-[#EAE6F6] dark:border-[#2B2542] p-6 text-center text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9]">
               {isEn
                 ? 'No announcements in this category right now.'
                 : 'ยังไม่มีประกาศในหมวดหมู่นี้ในขณะนี้'}
@@ -617,14 +617,14 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                           </span>
                         )}
                       </div>
-                      <time className="text-[11px] font-mono text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                      <time className="text-[11px] font-mono text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                         {notice.date}
                       </time>
                     </div>
                     <h3 className="text-sm sm:text-base font-bold text-[#22212A] dark:text-[#F4F3F8]">
                       {isEn ? notice.titleEn?.trim() || notice.title : notice.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#5C586C] dark:text-[#BEB9D0] leading-relaxed">
+                    <p className="text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.75] max-w-[65ch]">
                       {isEn ? notice.summaryEn?.trim() || notice.summary : notice.summary}
                     </p>
                   </article>
@@ -646,7 +646,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                 {isEn ? 'Changelog & Version History' : 'Changelog ประวัติการปรับปรุงเว็บไซต์'}
               </h2>
             </div>
-            <p className="text-xs text-[#6E6A7C] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Version history, feature releases, security hardening, and resolved bug fixes.'
                 : 'บันทึกเวอร์ชัน วันที่อัปเดต รายละเอียดฟีเจอร์ใหม่ และการแก้ไขปัญหาทางเทคนิค'}
@@ -674,7 +674,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                         {cat.label}
                       </span>
                     </div>
-                    <time className="text-[11px] font-mono text-[#777584] dark:text-[#A19DB2] tabular-nums">
+                    <time className="text-[11px] font-mono text-[#5B576C] dark:text-[#B4AFC9] tabular-nums">
                       {entry.date}
                     </time>
                   </div>
@@ -685,7 +685,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                     {itemsList.map((line, i) => (
                       <li
                         key={i}
-                        className="text-xs sm:text-sm text-[#5B576C] dark:text-[#C5C0D6] leading-relaxed"
+                        className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]"
                       >
                         {line}
                       </li>
@@ -711,7 +711,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
                   : 'ศูนย์รับข้อเสนอแนะและแจ้งปัญหา (Feedback Center)'}
               </h2>
             </div>
-            <p className="text-xs text-[#6E6A7C] dark:text-[#A19DB2]">
+            <p className="text-xs sm:text-sm text-[#5B576C] dark:text-[#B4AFC9] leading-[1.7] max-w-[65ch]">
               {isEn
                 ? 'Spotted a broken link, wrong schedule info, or have a feature idea? Send it directly to the PRIZEFORDICE team.'
                 : 'พบลิงก์เสีย หน้าเว็บค้าง ข้อมูลศิลปิน/ตารางงานคลาดเคลื่อน หรืออยากเสนอฟีเจอร์ใหม่ สามารถส่งถึงทีมงานได้ทันที'}
@@ -817,7 +817,7 @@ export function SystemStatusPage({ onNavigate }: SystemStatusPageProps) {
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[11px] text-[#777584] dark:text-[#A19DB2]">
+              <p className="text-xs text-[#5B576C] dark:text-[#B4AFC9]">
                 {isEn
                   ? 'Reports go directly into the PRIZEFORDICE admin review inbox.'
                   : 'ข้อมูลที่ส่งจะเข้าสู่กล่องตรวจสอบของทีมงาน PRIZEFORDICE.COM โดยตรง'}
